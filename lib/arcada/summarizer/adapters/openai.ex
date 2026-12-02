@@ -8,7 +8,10 @@ defmodule Arcada.Summarizer.Adapters.OpenAI do
   instruct strict JSON in the prompt (`Prompt.instructed_prompt/2`) and let
   `Prompt.parse/1` decode tolerantly, plus send
   `response_format: {type: "json_object"}` (widely supported, harmless if
-  ignored). Pure transport — the prompt shape and reply parsing live in
+  ignored). Some llama.cpp builds reject it for some models: the JSON grammar
+  fails to build for the model's vocab and the server answers 400 "Failed to
+  initialize samplers". On that 400 we retry once without `response_format`;
+  `Prompt.parse/1` already copes with free-form replies. Pure transport — the prompt shape and reply parsing live in
   `Arcada.Summarizer.Prompt`.
   """
   @behaviour Arcada.Summarizer.Adapter
@@ -27,7 +30,7 @@ defmodule Arcada.Summarizer.Adapters.OpenAI do
 
     with {:ok, url} <- endpoint(provider),
          body = request_body(act, model, text, opts),
-         {:ok, %{status: 200, body: resp}} <- post(url, provider.api_key, body),
+         {:ok, %{status: 200, body: resp}} <- post_json_mode(url, provider.api_key, body),
          {:ok, content} <- content(resp),
          {:ok, parsed} <- Prompt.parse(content) do
       {:ok,
@@ -56,12 +59,43 @@ defmodule Arcada.Summarizer.Adapters.OpenAI do
     }
   end
 
+  # llama.cpp turns `json_object` into a grammar sampler; for some model vocabs
+  # (amalia-9b on builds since 2026-11) that grammar fails to build and every
+  # request 400s. Retry once without it rather than fail the whole act.
+  defp post_json_mode(url, api_key, body) do
+    case post(url, api_key, body) do
+      {:ok, %{status: 400, body: resp}} = result ->
+        if grammar_rejected?(resp) do
+          Logger.info("OpenAI-compatible API rejected json_object grammar; retrying without it")
+          post(url, api_key, Map.delete(body, "response_format"))
+        else
+          result
+        end
+
+      other ->
+        other
+    end
+  end
+
+  defp grammar_rejected?(%{"error" => %{"message" => msg}}) when is_binary(msg),
+    do: msg =~ ~r/sampler|grammar/i
+
+  defp grammar_rejected?(_), do: false
+
   defp post(url, api_key, body) do
     headers =
       [{"content-type", "application/json"}] ++
         if(api_key in [nil, ""], do: [], else: [{"authorization", "Bearer #{api_key}"}])
 
-    Req.post(url, json: body, headers: headers, retry: :transient, receive_timeout: 120_000)
+    Req.post(
+      url,
+      [json: body, headers: headers, retry: :transient, receive_timeout: 120_000] ++
+        req_options()
+    )
+  end
+
+  defp req_options do
+    Application.get_env(:arcada, __MODULE__, [])[:req_options] || []
   end
 
   # choices[0].message.content is the (possibly fenced) JSON string we asked for;
