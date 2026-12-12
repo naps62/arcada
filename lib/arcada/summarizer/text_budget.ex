@@ -27,7 +27,14 @@ defmodule Arcada.Summarizer.TextBudget do
   alias Arcada.Admin
   alias Arcada.Summarizer.{Embeddings, Sections}
 
+  # Each embed input is head-capped: llama.cpp 500s on any single input larger than
+  # its physical batch (4096 tokens for bge-m3 here), and one huge annex section
+  # would fail the whole ranking call. ~4k chars is far under that and plenty to
+  # judge relevance.
+  @max_embed_chars 4_000
+
   # Appended whenever some act content was dropped from the prompt.
+
   @truncation_marker "\n\n[...texto truncado para efeitos de resumo...]"
 
   # What the section ranker treats as "relevant": sections whose meaning is
@@ -151,7 +158,12 @@ defmodule Arcada.Summarizer.TextBudget do
   defp embed_inputs(sections, cfg) do
     query_prefix = cfg[:query_prefix] || ""
     doc_prefix = cfg[:document_prefix] || ""
-    [query_prefix <> relevance_query(cfg) | Enum.map(sections, &(doc_prefix <> &1.text))]
+    max = cfg[:max_input_chars] || @max_embed_chars
+
+    [
+      query_prefix <> relevance_query(cfg)
+      | Enum.map(sections, &(doc_prefix <> String.slice(&1.text, 0, max)))
+    ]
   end
 
   defp relevance_query(cfg), do: cfg[:query] || @relevance_query

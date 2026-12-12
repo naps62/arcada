@@ -226,6 +226,37 @@ defmodule Arcada.SummarizerTest do
     end
   end
 
+  describe "SummarizeWorker when the ranker is unavailable" do
+    setup do
+      {:ok, _} = Admin.update_settings(%{"max_text_chars" => "400"})
+      stub_ssh_runner(fn _ -> {:ok, claude_envelope("resumo", [])} end)
+      provider = ssh_provider()
+
+      {:ok, _} =
+        Admin.update_settings(%{
+          "active_provider_id" => provider.id,
+          "active_model" => "claude-cli"
+        })
+
+      %{act: oversized_act(diploma(800))}
+    end
+
+    test "snoozes with exponential backoff instead of erroring", %{act: act} do
+      assert {:snooze, 60} = perform_job(SummarizeWorker, %{act_id: act.id})
+
+      assert {:snooze, 240} =
+               perform_job(SummarizeWorker, %{act_id: act.id}, meta: %{"ranker_snoozes" => 2})
+
+      assert {:snooze, 1_800} =
+               perform_job(SummarizeWorker, %{act_id: act.id}, meta: %{"ranker_snoozes" => 10})
+    end
+
+    test "cancels once the snooze cap is reached", %{act: act} do
+      assert {:cancel, :ranker_unavailable} =
+               perform_job(SummarizeWorker, %{act_id: act.id}, meta: %{"ranker_snoozes" => 12})
+    end
+  end
+
   describe "create_summary/2 (manual backfill)" do
     test "inserts and stamps generated_at" do
       act = act_fixture()

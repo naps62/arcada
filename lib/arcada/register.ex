@@ -374,14 +374,37 @@ defmodule Arcada.Register do
     |> Repo.all()
   end
 
-  def acts_without_summary(limit) when is_integer(limit) do
-    from(a in Act,
-      left_join: s in assoc(a, :summaries),
-      where: is_nil(s.id) and not is_nil(a.full_text),
-      order_by: [desc: a.id],
-      limit: ^limit
-    )
-    |> Repo.all()
+  def acts_without_summary(limit, opts \\ []) when is_integer(limit) do
+    query =
+      from(a in Act,
+        as: :act,
+        left_join: s in assoc(a, :summaries),
+        where: is_nil(s.id) and not is_nil(a.full_text),
+        order_by: [desc: a.id],
+        limit: ^limit
+      )
+
+    query |> skip_recently_failed(opts[:failed_cooldown]) |> Repo.all()
+  end
+
+  # Leave out acts whose SummarizeWorker job was discarded/cancelled within the
+  # last `seconds`, so a permanently failing act can't be re-enqueued every tick
+  # and starve the rest of the backlog.
+  defp skip_recently_failed(query, nil), do: query
+
+  defp skip_recently_failed(query, seconds) do
+    cutoff = DateTime.add(DateTime.utc_now(), -seconds, :second)
+
+    failed =
+      from(j in Oban.Job,
+        where:
+          j.worker == "Arcada.Summarizer.SummarizeWorker" and
+            j.state in ["discarded", "cancelled"] and
+            coalesce(j.discarded_at, j.cancelled_at) > ^cutoff and
+            fragment("(?->>'act_id')::bigint = ?", j.args, parent_as(:act).id)
+      )
+
+    where(query, not exists(failed))
   end
 
   @doc """

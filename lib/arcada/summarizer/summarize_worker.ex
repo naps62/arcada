@@ -10,6 +10,15 @@ defmodule Arcada.Summarizer.SummarizeWorker do
   """
   use Oban.Worker, queue: :summarize, max_attempts: 3
 
+  # A down ranker (embeddings server) is a dependency outage, not a job failure:
+  # snooze with exponential backoff (1m, 2m, ... capped at 30m) instead of
+  # burning attempts. Oban bumps `max_attempts` on every snooze, so the ranker
+  # snoozes are counted in `meta` and capped; past the cap the job is cancelled
+  # (the sweeper retries the act after its failure cooldown).
+  @ranker_snooze_base 60
+  @ranker_snooze_max 1_800
+  @ranker_max_snoozes 12
+
   alias Arcada.{Admin, Providers, Repo}
   alias Arcada.Providers.Provider
   alias Arcada.Register.Act
@@ -25,7 +34,7 @@ defmodule Arcada.Summarizer.SummarizeWorker do
 
       %Act{} = act ->
         case gate(job, args) do
-          :ok -> act |> run(args) |> handle()
+          :ok -> act |> run(args) |> handle(job)
           {:snooze, _} = snooze -> snooze
         end
     end
@@ -59,9 +68,27 @@ defmodule Arcada.Summarizer.SummarizeWorker do
 
   defp run(act, _args), do: Summarizer.summarize(act)
 
-  defp handle({:ok, _summary}), do: :ok
-  defp handle({:async, _ref}), do: :ok
+  defp handle({:ok, _summary}, _job), do: :ok
+  defp handle({:async, _ref}, _job), do: :ok
   # Retrying can't help until a re-ingest fills the act's text.
-  defp handle({:error, :no_full_text}), do: {:cancel, :no_full_text}
-  defp handle({:error, reason}), do: {:error, reason}
+  defp handle({:error, :no_full_text}, _job), do: {:cancel, :no_full_text}
+
+  defp handle({:error, :ranker_unavailable}, job) do
+    n = (job.meta["ranker_snoozes"] || 0) + 1
+
+    if n > @ranker_max_snoozes do
+      {:cancel, :ranker_unavailable}
+    else
+      count_snooze(job, n)
+      {:snooze, min(@ranker_snooze_base * Integer.pow(2, n - 1), @ranker_snooze_max)}
+    end
+  end
+
+  defp handle({:error, reason}, _job), do: {:error, reason}
+
+  # Inline test jobs have no row to update.
+  defp count_snooze(%Oban.Job{id: nil}, _n), do: :ok
+  defp count_snooze(job, n) do
+    Oban.update_job(job, %{meta: Map.put(job.meta, "ranker_snoozes", n)})
+  end
 end

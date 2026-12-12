@@ -180,6 +180,24 @@ defmodule Arcada.Summarizer.TextBudgetTest do
     end
   end
 
+  describe "prepare/4 embed input size" do
+    test "head-caps each section sent to the embedder so one huge annex can't fail the call" do
+      test_pid = self()
+
+      set_embeddings(
+        embed_fn: fn texts ->
+          send(test_pid, {:embed_inputs, texts})
+          {:ok, Enum.map(texts, fn _ -> [1.0, 0.0] end)}
+        end
+      )
+
+      TextBudget.prepare(diploma(50_000), 400)
+
+      assert_received {:embed_inputs, inputs}
+      assert Enum.all?(inputs, &(String.length(&1) <= 4_000 + 200))
+    end
+  end
+
   defp set_embeddings(kw) do
     prev = Application.get_env(:arcada, Embeddings, [])
     Application.put_env(:arcada, Embeddings, kw)

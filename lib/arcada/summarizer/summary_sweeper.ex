@@ -28,10 +28,14 @@ defmodule Arcada.Summarizer.SummarySweeper do
   @batch 100
   # Low Oban priority (0 highest, 9 lowest) so daily summaries jump the backlog.
   @priority 9
+  # An act whose job was discarded/cancelled is left alone this long (seconds)
+  # before the sweeper tries it again, so a persistent failure can't be
+  # re-enqueued every 5 minutes (it produced thousands of discarded jobs).
+  @failed_cooldown 6 * 60 * 60
 
   @impl Oban.Worker
   def perform(_job) do
-    acts = Register.acts_without_summary(batch())
+    acts = Register.acts_without_summary(batch(), failed_cooldown: @failed_cooldown)
 
     Enum.each(acts, &Summarizer.enqueue(&1, priority: @priority, unique: true))
 
