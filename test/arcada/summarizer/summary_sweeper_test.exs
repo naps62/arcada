@@ -83,4 +83,30 @@ defmodule Arcada.Summarizer.SummarySweeperTest do
     assert :ok = perform_job(SummarySweeper, %{})
     assert Repo.aggregate(Summary, :count) == 3
   end
+
+  test "skips acts whose summarize job was discarded or cancelled recently", %{edition: edition} do
+    failed = bare_act(edition, 1)
+    old = bare_act(edition, 2)
+    fresh = bare_act(edition, 3)
+
+    job = fn act, state, at ->
+      Repo.insert!(%Oban.Job{
+        worker: "Arcada.Summarizer.SummarizeWorker",
+        queue: "summarize",
+        state: state,
+        args: %{"act_id" => act.id},
+        discarded_at: if(state == "discarded", do: at),
+        cancelled_at: if(state == "cancelled", do: at)
+      })
+    end
+
+    now = DateTime.utc_now()
+    job.(failed, "discarded", now)
+    job.(old, "cancelled", DateTime.add(now, -7 * 3600, :second))
+
+    assert :ok = perform_job(SummarySweeper, %{})
+
+    summarized = Repo.all(Summary) |> Enum.map(& &1.act_id) |> Enum.sort()
+    assert summarized == Enum.sort([old.id, fresh.id])
+  end
 end
