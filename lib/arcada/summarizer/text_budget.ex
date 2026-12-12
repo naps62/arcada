@@ -34,7 +34,6 @@ defmodule Arcada.Summarizer.TextBudget do
   @max_embed_chars 4_000
 
   # Appended whenever some act content was dropped from the prompt.
-
   @truncation_marker "\n\n[...texto truncado para efeitos de resumo...]"
 
   # What the section ranker treats as "relevant": sections whose meaning is

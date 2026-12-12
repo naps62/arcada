@@ -88,6 +88,7 @@ defmodule Arcada.Summarizer.SummarizeWorker do
 
   # Inline test jobs have no row to update.
   defp count_snooze(%Oban.Job{id: nil}, _n), do: :ok
+
   defp count_snooze(job, n) do
     Oban.update_job(job, %{meta: Map.put(job.meta, "ranker_snoozes", n)})
   end
