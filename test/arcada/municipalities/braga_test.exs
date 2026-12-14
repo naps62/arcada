@@ -196,4 +196,31 @@ defmodule Arcada.Municipalities.BragaTest do
       assert TextWorker.pending(10) == []
     end
   end
+
+  describe "backfill/1" do
+    test "loads history and text without BRAGA_INGEST being on" do
+      stub(%{
+        "editais" => for(n <- ~w(ok big), do: edital(n, %{pdf_url: "https://x/#{n}.pdf"}))
+      })
+
+      Application.put_env(:arcada, :braga_ingest, false)
+
+      jobs = Braga.backfill(%{"editais" => 3})
+
+      # Oban runs jobs inline in tests, so the work has already happened.
+      assert [%{args: %{"source" => "editais", "max_pages" => 3, "backfill" => true}}, _text] =
+               jobs
+
+      by_id = Item |> Repo.all() |> Map.new(&{&1.external_id, &1})
+      assert by_id["ok"].raw_text == "ATA texto"
+      assert by_id["big"].text_status == "too_large"
+    end
+
+    test "a plain job still does nothing while disabled" do
+      stub(%{"editais" => [edital(1)]})
+      Application.put_env(:arcada, :braga_ingest, false)
+      assert :ok = perform_job(IngestWorker, %{"source" => "editais", "backfill" => false})
+      assert Repo.aggregate(Item, :count) == 0
+    end
+  end
 end
