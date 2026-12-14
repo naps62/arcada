@@ -114,9 +114,34 @@ defmodule Arcada.Municipalities.Braga.Sources.Dre2 do
       dr_series: s["serie"],
       pages: [s["paginaInicial"], s["paginaFinal"]],
       file_id: s["fileId"],
-      url: nil
+      url: detail_url(s)
     }
   end
+
+  # Canonical detail page: /dr/detalhe/<tipo-slug>/<numeroInt>-<ano>-<dbId>.
+  # Checked against live pages: "Aviso (extrato)" → aviso-extrato, "Anúncio de
+  # procedimento" → anuncio-procedimento, and a "29903/2026/2" number is written
+  # 29903-2026-<dbId> (the trailing /2 is dropped).
+  defp detail_url(%{"tipo" => tipo, "numero" => numero, "dbId" => db_id} = s)
+       when is_binary(tipo) and is_binary(numero) do
+    # "29903/2026/2" → 29903 + 2026; some types carry no `ano` field, so the
+    # year comes from the number itself.
+    [n, year | _] = String.split(numero, "/") ++ [String.slice(s["dataPublicacao"] || "", 0, 4)]
+
+    slug =
+      tipo
+      |> String.normalize(:nfd)
+      |> String.replace(~r/[\x{0300}-\x{036f}]/u, "")
+      |> String.downcase()
+      |> String.replace(~r/[^a-z0-9]+/, "-")
+      |> String.split("-", trim: true)
+      |> Enum.reject(&(&1 in ~w(de do da)))
+      |> Enum.join("-")
+
+    "https://diariodarepublica.pt/dr/detalhe/#{slug}/#{n}-#{year}-#{db_id}"
+  end
+
+  defp detail_url(_), do: nil
 
   defp strip_tags(nil), do: nil
   defp strip_tags(html), do: html |> String.replace(~r/<[^>]+>/, " ") |> String.trim()

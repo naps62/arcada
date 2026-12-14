@@ -101,7 +101,7 @@ config :arcada, Arcada.Summarizer.Embeddings,
 # The DRE scraper runs on a daily cron; see docs/PLAN.md.
 config :arcada, Oban,
   repo: Arcada.Repo,
-  queues: [default: 10, scrape: 1, summarize: 5],
+  queues: [default: 10, scrape: 1, summarize: 5, municipalities: 1],
   plugins: [
     {Oban.Plugins.Pruner, max_age: 60 * 60 * 24 * 7},
     # An orphaned `executing` row (job process dies without the row updating)
@@ -124,7 +124,18 @@ config :arcada, Oban,
        # rows whose cadence has come round, so daily/weekly/monthly all ride
        # this one tick. 09:00 UTC lands after the morning ingest+summarize pass,
        # so the day's acts are already summarized and searchable.
-       {"0 9 * * *", Arcada.Subscriptions.DispatchWorker}
+       {"0 9 * * *", Arcada.Subscriptions.DispatchWorker},
+       # Braga municipality dataset (Arcada.Municipalities.Braga). The workers are
+       # no-ops unless BRAGA_INGEST=true (see config/runtime.exs); nothing here
+       # feeds a public page. DRE Série II publishes on business days.
+       {"20 7-19/3 * * 1-5", Arcada.Municipalities.Braga.IngestWorker, args: %{source: "dre2"}},
+       {"40 * * * 1-5", Arcada.Municipalities.Braga.IngestWorker, args: %{source: "news"}},
+       {"5 */6 * * *", Arcada.Municipalities.Braga.IngestWorker, args: %{source: "editais"}},
+       {"10 */6 * * *", Arcada.Municipalities.Braga.IngestWorker, args: %{source: "atas"}},
+       {"15 */6 * * *", Arcada.Municipalities.Braga.IngestWorker, args: %{source: "am"}},
+       {"0 6 * * *", Arcada.Municipalities.Braga.IngestWorker, args: %{source: "regulamentos"}},
+       {"5 6 * * *", Arcada.Municipalities.Braga.IngestWorker, args: %{source: "codigo"}},
+       {"25 * * * *", Arcada.Municipalities.Braga.TextWorker}
      ]}
   ]
 

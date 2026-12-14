@@ -68,7 +68,7 @@ RUN mix release
 FROM ${RUNNER_IMAGE}
 
 RUN apt-get update -y && \
-  apt-get install -y libstdc++6 openssl libncurses6 locales ca-certificates openssh-client \
+  apt-get install -y libstdc++6 openssl libncurses6 locales ca-certificates openssh-client poppler-utils \
   librsvg2-bin fontconfig \
   && apt-get clean && rm -f /var/lib/apt/lists/*_*
 

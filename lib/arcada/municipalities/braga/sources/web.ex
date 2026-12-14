@@ -156,23 +156,41 @@ defmodule Arcada.Municipalities.Braga.Sources.Web do
     end
   end
 
-  # Download one document and report whether it carries extractable text.
-  def probe_pdf(url) do
-    cookie = www_cookie()
+  @doc """
+  Download a document (capped) and extract its text with `pdftotext`.
+  Returns `{:ok, text}` or `{:error, :too_large | :not_pdf | :no_pdftotext | {:http, n} | term}`.
+  """
+  def pdf_text(url) do
+    with pdftotext when is_binary(pdftotext) <-
+           System.find_executable("pdftotext") || {:error, :no_pdftotext},
+         {:ok, bin} <- capped_get(url, www_cookie()),
+         true <- String.starts_with?(bin, "%PDF-") or {:error, :not_pdf} do
+      path = Path.join(System.tmp_dir!(), "braga_#{System.unique_integer([:positive])}.pdf")
 
-    with {:ok, bin} <- capped_get(url, cookie) do
-      path = Path.join(System.tmp_dir!(), "braga_probe_#{:erlang.phash2(url)}.pdf")
-      File.write!(path, bin)
+      try do
+        File.write!(path, bin)
 
-      {text, _} = System.cmd("pdftotext", ["-layout", path, "-"], stderr_to_stdout: true)
-      File.rm(path)
+        case System.cmd(pdftotext, ["-layout", path, "-"], stderr_to_stdout: true) do
+          {text, 0} -> {:ok, String.replace(text, <<0>>, "")}
+          {out, code} -> {:error, {:pdftotext, code, String.slice(out, 0, 200)}}
+        end
+      after
+        File.rm(path)
+      end
+    end
+  end
 
+  @doc "Probe a document for the exploration task: size, magic bytes, text length."
+  def probe_pdf(url, opts \\ []) do
+    with {:ok, bin} <- capped_get(url, www_cookie()),
+         {:ok, text} <- pdf_text(url) do
       {:ok,
        %{
          bytes: byte_size(bin),
          magic: binary_part(bin, 0, min(5, byte_size(bin))),
          text_chars: String.length(text),
-         text_sample: String.slice(text, 0, 600)
+         text_sample: String.slice(text, 0, 600),
+         text: if(opts[:full], do: text)
        }}
     end
   end

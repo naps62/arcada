@@ -110,6 +110,11 @@ summarize_concurrency =
 # Deep-merges into the Oban queues list from config.exs (keeps default/scrape).
 config :arcada, Oban, queues: [summarize: summarize_concurrency]
 
+# Braga municipality ingestion (scheduled fetch of Câmara / Assembleia / DRE II
+# sources into braga_items). Off unless explicitly enabled; data is not shown on
+# any public page. `mix braga.ingest` works regardless of this flag.
+config :arcada, :braga_ingest, System.get_env("BRAGA_INGEST") == "true"
+
 # Reply-To for account emails. We send from a no-reply address; set this to a
 # real monitored inbox (e.g. a SimpleLogin alias) so replies reach you. Read in
 # every env so it also shows in the dev mailbox preview. Unset → plain no-reply.
