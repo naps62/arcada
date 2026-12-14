@@ -3,8 +3,10 @@ defmodule Arcada.Municipalities.Braga.TextWorker do
   Oban worker: download the PDFs of a batch of Braga items that still lack text
   and store the `pdftotext` output.
 
-  Only Câmara document sources are fetched (the legacy site hosts PDFs there);
-  DRE and WordPress items carry their text elsewhere. Failures are recorded in
+  Only Câmara document sources and the Código Regulamentar are fetched (the
+  legacy site hosts the files there); DRE and WordPress items carry their text
+  elsewhere. Most atas are ZIPs of PDFs, handled by `PdfText`; documents with
+  no extractable text (scanned) are labelled `empty`. Failures are recorded in
   `text_status` and retried at most `@max_attempts` times, so a 100 MB zip posing
   as a PDF is tried, labelled `too_large`, and left alone.
 
@@ -21,7 +23,7 @@ defmodule Arcada.Municipalities.Braga.TextWorker do
   alias Arcada.Municipalities.Braga
   alias Arcada.Municipalities.Braga.Item
 
-  @text_sources ~w(camara_atas camara_editais camara_regulamentos)
+  @text_sources ~w(camara_atas camara_editais camara_regulamentos codigo_regulamentar)
   @max_attempts 3
 
   @impl Oban.Worker
@@ -71,6 +73,10 @@ defmodule Arcada.Municipalities.Braga.TextWorker do
 
         {:error, :not_pdf} ->
           %{text_status: "not_pdf", text_attempts: @max_attempts}
+
+        {:error, :empty} ->
+          Logger.warning("braga text #{item.id}: no extractable text (scanned?)")
+          %{text_status: "empty", text_attempts: @max_attempts}
 
         {:error, :no_pdftotext} ->
           Logger.warning("braga text: pdftotext not installed, leaving item #{item.id} pending")

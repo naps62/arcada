@@ -21,6 +21,7 @@ defmodule Arcada.Municipalities.BragaTest do
     def pdf_text("https://x/big.pdf"), do: {:error, :too_large}
     def pdf_text("https://x/zip.pdf"), do: {:error, :not_pdf}
     def pdf_text("https://x/flaky.pdf"), do: {:error, {:http, 503}}
+    def pdf_text("https://x/scan.pdf"), do: {:error, :empty}
   end
 
   setup do
@@ -166,7 +167,7 @@ defmodule Arcada.Municipalities.BragaTest do
     setup do
       stub(%{
         "editais" =>
-          for(n <- ~w(ok big zip flaky), do: edital(n, %{pdf_url: "https://x/#{n}.pdf"})) ++
+          for(n <- ~w(ok big zip flaky scan), do: edital(n, %{pdf_url: "https://x/#{n}.pdf"})) ++
             [edital("nopdf", %{pdf_url: nil})]
       })
 
@@ -185,6 +186,7 @@ defmodule Arcada.Municipalities.BragaTest do
       assert %{text_status: "too_large", raw_text: nil} = by_id["big"]
       assert %{text_status: "not_pdf"} = by_id["zip"]
       assert %{text_status: "http_error", text_attempts: 1} = by_id["flaky"]
+      assert %{text_status: "empty", raw_text: nil, text_attempts: 3} = by_id["scan"]
       assert %{text_status: nil} = by_id["nopdf"]
     end
 
@@ -194,6 +196,27 @@ defmodule Arcada.Municipalities.BragaTest do
       by_id = Item |> Repo.all() |> Map.new(&{&1.external_id, &1})
       assert by_id["flaky"].text_attempts == 3
       assert TextWorker.pending(10) == []
+    end
+  end
+
+  describe "TextWorker sources" do
+    test "includes the Código Regulamentar versions" do
+      stub(%{
+        "codigo_regulamentar" => [
+          %{
+            source: "codigo_regulamentar",
+            external_id: "CRMB_v1",
+            kind: "regulamento_versao",
+            title: "Código Regulamentar",
+            pdf_url: "https://x/ok.pdf"
+          }
+        ]
+      })
+
+      {:ok, _} = Braga.ingest("codigo_regulamentar")
+      Application.put_env(:arcada, :braga_ingest, true)
+      assert :ok = perform_job(TextWorker, %{})
+      assert %{raw_text: "ATA texto", text_status: "ok"} = Repo.one(Item)
     end
   end
 
