@@ -111,7 +111,7 @@ summarize_concurrency =
 config :arcada, Oban, queues: [summarize: summarize_concurrency]
 
 # Braga municipality ingestion (scheduled fetch of Câmara / Assembleia / DRE II
-# sources into braga_items). Off unless explicitly enabled; data is not shown on
+# sources into municipalities_braga_items). Off unless explicitly enabled; data is not shown on
 # any public page. `mix braga.ingest` works regardless of this flag.
 config :arcada, :braga_ingest, System.get_env("BRAGA_INGEST") == "true"
 

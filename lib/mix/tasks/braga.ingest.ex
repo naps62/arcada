@@ -1,5 +1,5 @@
 defmodule Mix.Tasks.Braga.Ingest do
-  @shortdoc "Ingest Braga municipality sources into braga_items"
+  @shortdoc "Ingest Braga municipality sources into municipalities_braga_items"
   @moduledoc """
   Fetch Braga sources and upsert them into the database (works regardless of
   `BRAGA_INGEST`, which only gates the scheduled workers).

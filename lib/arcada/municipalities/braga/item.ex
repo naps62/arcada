@@ -7,7 +7,7 @@ defmodule Arcada.Municipalities.Braga.Item do
   use Ecto.Schema
   import Ecto.Changeset
 
-  schema "braga_items" do
+  schema "municipalities_braga_items" do
     field :source, :string
     field :external_id, :string
     field :kind, :string

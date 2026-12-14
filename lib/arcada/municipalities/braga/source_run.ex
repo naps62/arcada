@@ -2,7 +2,7 @@ defmodule Arcada.Municipalities.Braga.SourceRun do
   @moduledoc "Last-run bookkeeping for one Braga source (one row per source)."
   use Ecto.Schema
 
-  schema "braga_source_runs" do
+  schema "municipalities_braga_source_runs" do
     field :source, :string
     field :last_run_at, :utc_datetime
     field :last_success_at, :utc_datetime
