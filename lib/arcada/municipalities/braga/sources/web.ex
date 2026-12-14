@@ -14,6 +14,8 @@ defmodule Arcada.Municipalities.Braga.Sources.Web do
   final parser.
   """
 
+  alias Arcada.Municipalities.Braga.PdfText
+
   @ua "Mozilla/5.0 (compatible; ArcadaProbe/0.1; +https://arcada.naps.pt)"
   @www "https://www.cm-braga.pt"
   @am "https://am-braga.pt"
@@ -157,22 +159,19 @@ defmodule Arcada.Municipalities.Braga.Sources.Web do
   end
 
   @doc """
-  Download a document (capped) and extract its text with `pdftotext`.
-  Returns `{:ok, text}` or `{:error, :too_large | :not_pdf | :no_pdftotext | {:http, n} | term}`.
+  Download a document (capped) and extract its text with `pdftotext`. A ZIP of
+  PDFs (most atas) is expanded; see `Arcada.Municipalities.Braga.PdfText`.
+  Returns `{:ok, text}` or
+  `{:error, :too_large | :not_pdf | :empty | :no_pdftotext | {:http, n} | term}`.
   """
   def pdf_text(url) do
     with pdftotext when is_binary(pdftotext) <-
-           System.find_executable("pdftotext") || {:error, :no_pdftotext},
-         {:ok, bin} <- capped_get(url, www_cookie()),
-         true <- String.starts_with?(bin, "%PDF-") or {:error, :not_pdf} do
-      path = Path.join(System.tmp_dir!(), "braga_#{System.unique_integer([:positive])}.pdf")
+           System.find_executable("pdftotext") || {:error, :no_pdftotext} do
+      path = Path.join(System.tmp_dir!(), "braga_#{System.unique_integer([:positive])}.bin")
 
       try do
-        File.write!(path, bin)
-
-        case System.cmd(pdftotext, ["-layout", path, "-"], stderr_to_stdout: true) do
-          {text, 0} -> {:ok, String.replace(text, <<0>>, "")}
-          {out, code} -> {:error, {:pdftotext, code, String.slice(out, 0, 200)}}
+        with :ok <- capped_download(url, www_cookie(), path) do
+          PdfText.extract(path, &run_pdftotext(pdftotext, &1))
         end
       after
         File.rm(path)
@@ -180,14 +179,21 @@ defmodule Arcada.Municipalities.Braga.Sources.Web do
     end
   end
 
+  defp run_pdftotext(pdftotext, path) do
+    case System.cmd(pdftotext, ["-layout", path, "-"], stderr_to_stdout: true) do
+      {text, 0} ->
+        {:ok, text |> String.replace(<<0>>, "") |> String.replace(~r/[^\P{C}\n\f\t]/u, "")}
+
+      {out, code} ->
+        {:error, {:pdftotext, code, String.slice(out, 0, 200)}}
+    end
+  end
+
   @doc "Probe a document for the exploration task: size, magic bytes, text length."
   def probe_pdf(url, opts \\ []) do
-    with {:ok, bin} <- capped_get(url, www_cookie()),
-         {:ok, text} <- pdf_text(url) do
+    with {:ok, text} <- pdf_text(url) do
       {:ok,
        %{
-         bytes: byte_size(bin),
-         magic: binary_part(bin, 0, min(5, byte_size(bin))),
          text_chars: String.length(text),
          text_sample: String.slice(text, 0, 600),
          text: if(opts[:full], do: text)
@@ -195,28 +201,32 @@ defmodule Arcada.Municipalities.Braga.Sources.Web do
     end
   end
 
-  # Streamed GET that gives up past `@max_pdf_bytes` (some "documents" are 100 MB zips).
-  @max_pdf_bytes 30_000_000
+  # Streams the body to `path`, giving up past `@max_pdf_bytes`. Atas are ZIPs of
+  # PDFs that reach ~100 MB, so the cap is generous; it only stops runaway files.
+  @max_pdf_bytes 250_000_000
 
-  defp capped_get(url, cookie) do
+  defp capped_download(url, cookie, path) do
     collect = fn {:data, data}, {req, resp} ->
-      acc = (resp.private[:acc] || "") <> data
+      written = (resp.private[:written] || 0) + byte_size(data)
 
-      if byte_size(acc) > @max_pdf_bytes do
+      if written > @max_pdf_bytes do
         {:halt, {req, Req.Response.put_private(resp, :too_large, true)}}
       else
-        {:cont, {req, Req.Response.put_private(resp, :acc, acc)}}
+        File.write!(path, data, [:append, :binary])
+        {:cont, {req, Req.Response.put_private(resp, :written, written)}}
       end
     end
 
+    File.write!(path, "")
+
     case Req.get(url,
            headers: [{"user-agent", @ua}, {"cookie", cookie}],
-           receive_timeout: 60_000,
+           receive_timeout: 120_000,
            retry: false,
            into: collect
          ) do
       {:ok, %{private: %{too_large: true}}} -> {:error, :too_large}
-      {:ok, %{status: 200} = resp} -> {:ok, resp.private[:acc] || ""}
+      {:ok, %{status: 200}} -> :ok
       {:ok, %{status: st}} -> {:error, {:http, st}}
       {:error, e} -> {:error, e}
     end
