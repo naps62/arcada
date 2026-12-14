@@ -1,0 +1,1512 @@
+{
+  "clientVariables": {
+    "CookiePath": "/dr/",
+    "Data": "2026-12-14",
+    "DateTime": "2026-12-14T16:18:53.312Z",
+    "DiarioRepublicaId": "",
+    "DicionarioJuridicoId": "0",
+    "DiplomaConteudoId": "",
+    "FullHTMLURL": "https://diariodarepublica.pt/dr/home",
+    "FullHTMLURL_EN": "https://diariodarepublica.pt/dr/en",
+    "GUID": "",
+    "Login": "https://diariodarepublica.pt/dr/utilizador/entrar",
+    "NewUser": "https://diariodarepublica.pt/dr/utilizador/registar",
+    "PesquisaAvancada": "https://diariodarepublica.pt/dr/pesquisa-avancada",
+    "SearchFilters": "",
+    "SearchIsConsolidation": false,
+    "SearchStartIndex": 0,
+    "Serie": true,
+    "Session_GUID": "a3e47038-1185-4b98-b401-03f08a302234",
+    "StartIndex": 0,
+    "TipoDeUtilizador": ""
+  },
+  "screenData": {
+    "variables": {
+      "IsSerieOrConteudoFilterChange": false,
+      "MostarApenasVigentes": false,
+      "IsDescritorFilterChange": false,
+      "VarsForPesquisaPorTema": {
+        "AreaTematica": "",
+        "Search": "",
+        "TipoAto": ""
+      },
+      "EmissorJurisprudencia": "",
+      "StartingSelectionDescritor": {
+        "EmptyListItem": {
+          "Description": "",
+          "GroupName": "",
+          "ImageUrlOrIconClass": "",
+          "Label": "",
+          "Value": ""
+        },
+        "List": []
+      },
+      "IsNewAreaTematica": true,
+      "IsSerieOpen": false,
+      "IsFromDescritor": false,
+      "ComRevogados": false,
+      "StartingSelectionEmissor": {
+        "EmptyListItem": {
+          "Description": "",
+          "GroupName": "",
+          "ImageUrlOrIconClass": "",
+          "Label": "",
+          "Value": ""
+        },
+        "List": []
+      },
+      "ListaFiltros": {
+        "EmptyListItem": {
+          "Area": "",
+          "Value": ""
+        },
+        "List": []
+      },
+      "TipoAtoForPesquisaTematica": "",
+      "GetDecodeURLPesquisaAvancada": {
+        "DataFetchStatus": 1,
+        "PesquisaAvancada_URL_Decoded": "{\"PesquisaAvancadaFiltros\":\"eyJ0aXBvQ29udGV1ZG8iOlsiQXRvc1NlcmllMiJdLCJzZXJpZSI6WyJJSSJdLCJ0aXBvIjpbXSwiZW1pc3NvciI6WyJcIk11bmlj7XBpbyBkZSBCcmFnYVwiIl0sImVudGlkYWRlUHJvcG9uZW50ZSI6W10sImVudGlkYWRlUHJpbmNpcGFsIjpbXSwiZW50aWRhZGVFbWl0ZW50ZSI6W10sIkRlc2NyaXRvckxpc3QiOltdfQ==\",\"PesquisaAvancadaBools\":\"{\\\"Atos2\\\":true}\",\"SortFields\":\"[{\\\"Field\\\":\\\"ordem\\\",\\\"Order\\\":\\\"asc\\\"},{\\\"Field\\\":\\\"_score\\\",\\\"Order\\\":\\\"desc\\\"},{\\\"Field\\\":\\\"dataPublicacao\\\",\\\"Order\\\":\\\"desc\\\"},{\\\"Field\\\":\\\"views\\\",\\\"Order\\\":\\\"desc\\\"},{\\\"Field\\\":\\\"dbId\\\",\\\"Order\\\":\\\"desc\\\"}]\"}"
+      },
+      "PesquisaAvancadaBools": "{\"Atos2\":true}",
+      "TermoPesquisaAvancadaByConteudo": "",
+      "TipoOrdenacaoId": 8,
+      "IsFromAreaTematica": false,
+      "ResultadosElastic": {
+        "Hits": {
+          "Hits": {
+            "EmptyListItem": {
+              "Highlight": {
+                "Designacao": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Sumario": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Texto": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Title": {
+                  "EmptyListItem": "",
+                  "List": []
+                }
+              },
+              "id": "",
+              "index": "",
+              "score": "0",
+              "source": {
+                "Numero": "",
+                "consolidacaoVisibility": "",
+                "Regional": false,
+                "ClassName": "",
+                "Tipo": "",
+                "TipoAJ": "",
+                "Sumario": "",
+                "PaginaInicial": "0",
+                "TipoEN": "",
+                "Thesaurus_descritor": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "ConteudoTitle": "",
+                "EntidadeEmitente": "",
+                "DataPublicacao": "1900-01-01",
+                "Suplemento": "",
+                "Ordem": "0",
+                "EntidadePrincipal": "",
+                "consolidacaoEstado": "",
+                "Views": "0",
+                "DiplomaBase": "",
+                "PaginaFinal": "0",
+                "resumo": "",
+                "Serie": "",
+                "TextoNota": "",
+                "CPAlteracao": false,
+                "Fonte": "",
+                "TipoAssociacao": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Paginas": "",
+                "TextoAssociacao": "",
+                "concelho": "",
+                "NumeroInt": "0",
+                "Texto": "",
+                "NumeroAJ": "",
+                "resumoEN": "",
+                "Visibility": "",
+                "EntidadeResponsavel": "",
+                "Vigencia": "",
+                "assunto": "",
+                "DataDistribuicao": "1900-01-01",
+                "Tratamento": false,
+                "CreationDate": "1900-01-01T00:00:00",
+                "DataAssinatura": "1900-01-01",
+                "NumeroDR": "",
+                "DocType": "",
+                "Parte": "",
+                "EntidadeProponente": "",
+                "DiplomaFragmentadoId": "",
+                "Ano": "",
+                "Thesaurus_descritor_eq": "",
+                "Fragmentado": false,
+                "TextoEntradaVigor": "",
+                "SerieNR": "",
+                "Id": "",
+                "DataPublicacaoAJ": "1900-01-01",
+                "FileId": "0",
+                "Title": "",
+                "LinkSitemap": "",
+                "NumeroFonte": "",
+                "ConteudoId": "0",
+                "IsSelected": false,
+                "Thesaurus_descritor_np": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "ModificationDate": "1900-01-01T00:00:00",
+                "Title_bst_10k": "",
+                "TipoConteudo": "",
+                "ResumoAJ": "",
+                "EmissorEN": "",
+                "AjPublica": false,
+                "OrdemDR": "",
+                "WhenSearchable": "",
+                "Conteudo": false,
+                "Acronimo": "",
+                "Descritor_texto": "",
+                "DbId": "0",
+                "ConsolidacaoType": "",
+                "Emissor": "",
+                "Type": "",
+                "Designacao": "",
+                "empresa": "",
+                "DataEntradaVigor": "1900-01-01T00:00:00",
+                "Descritor": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Nota": {
+                  "EmptyListItem": "",
+                  "List": []
+                }
+              },
+              "type": ""
+            },
+            "List": []
+          },
+          "Max_score": "0",
+          "Total": {
+            "Relation": "",
+            "Value": "0"
+          }
+        },
+        "Timed_out": false,
+        "Took": "0",
+        "aggregations": {
+          "CalendarioAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "ConsolidacaoEstadoAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "ConsolidacaoVisibilityAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "DescritorAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "EmissorAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "EntidadeEmitenteAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "EntidadePrincipalAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "EntidadeProponenteAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "JurisAggs": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            }
+          },
+          "JurisprudenciaAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "ParteAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "SerieAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "TagAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "TipoAtoAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "TipoConteudoAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "TipoConteudoAggOutros": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "VigenciaAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          }
+        },
+        "shards": {
+          "Failed": "0",
+          "Skipped": "0",
+          "Successful": "0",
+          "Total": "0"
+        }
+      },
+      "StartingSelectionTipodeAtoGeral": {
+        "EmptyListItem": {
+          "Description": "",
+          "GroupName": "",
+          "ImageUrlOrIconClass": "",
+          "Label": "",
+          "Value": ""
+        },
+        "List": []
+      },
+      "ComesFromHistorico": false,
+      "Listas": {
+        "DescritorList": {
+          "EmptyListItem": {
+            "doc_count": "0",
+            "isActive": false,
+            "key": "",
+            "key_as_string": ""
+          },
+          "List": []
+        },
+        "DocTypeList": {
+          "EmptyListItem": {
+            "doc_count": "0",
+            "isActive": false,
+            "key": "",
+            "key_as_string": ""
+          },
+          "List": []
+        },
+        "EntidadeEmitenteList": {
+          "EmptyListItem": {
+            "doc_count": "0",
+            "isActive": false,
+            "key": "",
+            "key_as_string": ""
+          },
+          "List": []
+        },
+        "EntidadeProponenteList": {
+          "EmptyListItem": {
+            "doc_count": "0",
+            "isActive": false,
+            "key": "",
+            "key_as_string": ""
+          },
+          "List": []
+        },
+        "ParteList": {
+          "EmptyListItem": {
+            "doc_count": "0",
+            "isActive": false,
+            "key": "",
+            "key_as_string": ""
+          },
+          "List": []
+        },
+        "SerieList": {
+          "EmptyListItem": {
+            "doc_count": "0",
+            "isActive": false,
+            "key": "",
+            "key_as_string": ""
+          },
+          "List": []
+        },
+        "TipoAtoList": {
+          "EmptyListItem": {
+            "doc_count": "0",
+            "isActive": false,
+            "key": "",
+            "key_as_string": ""
+          },
+          "List": []
+        },
+        "TipoConteudoList": {
+          "EmptyListItem": {
+            "doc_count": "0",
+            "isActive": false,
+            "key": "",
+            "key_as_string": ""
+          },
+          "List": []
+        }
+      },
+      "GetCookiePesquisasAndApplicationSettings": {
+        "ApplicationRoot": "/dr",
+        "DataFetchStatus": 1,
+        "DocTypeAux": "LEGISLACAO",
+        "DomainName": "https://diariodarepublica.pt",
+        "EnvironmentName": "PRD",
+        "History": {
+          "EmptyListItem": {
+            "SearchHistory": {
+              "Cookie": "",
+              "Id": 0,
+              "NextId": 0,
+              "PreviousId": 0
+            }
+          },
+          "List": []
+        },
+        "IsPesquisaPorTema": false,
+        "IsPesquisaPorTemaByAJ": false,
+        "KeyAJ": "",
+        "OcultarAtosEmVigorAux": false,
+        "OcultarRevogadosAux": false,
+        "Pesquisas": {
+          "Avancada": "%7B%22PesquisaAvancadaFiltros%22%3A%22eyJ0aXBvQ29udGV1ZG8iOlsiQXRvc1NlcmllMiJdLCJzZXJpZSI6WyJJSSJdLCJ0aXBvIjpbXSwiZW1pc3NvciI6WyJcIk11bmlj7XBpbyBkZSBCcmFnYVwiIl0sImVudGlkYWRlUHJvcG9uZW50ZSI6W10sImVudGlkYWRlUHJpbmNpcGFsIjpbXSwiZW50aWRhZGVFbWl0ZW50ZSI6W10sIkRlc2NyaXRvckxpc3QiOltdfQ%3D%3D%22%2C%22PesquisaAvancadaBools%22%3A%22%7B%5C%22Atos2%5C%22%3Atrue%7D%22%2C%22SortFields%22%3A%22%5B%7B%5C%22Field%5C%22%3A%5C%22ordem%5C%22%2C%5C%22Order%5C%22%3A%5C%22asc%5C%22%7D%2C%7B%5C%22Field%5C%22%3A%5C%22_score%5C%22%2C%5C%22Order%5C%22%3A%5C%22desc%5C%22%7D%2C%7B%5C%22Field%5C%22%3A%5C%22dataPublicacao%5C%22%2C%5C%22Order%5C%22%3A%5C%22desc%5C%22%7D%2C%7B%5C%22Field%5C%22%3A%5C%22views%5C%22%2C%5C%22Order%5C%22%3A%5C%22desc%5C%22%7D%2C%7B%5C%22Field%5C%22%3A%5C%22dbId%5C%22%2C%5C%22Order%5C%22%3A%5C%22desc%5C%22%7D%5D%22%7D",
+          "EmissoresJurisprudencia": "",
+          "Simples": "",
+          "Sort": ""
+        },
+        "ResultadosPorPaginaIdAux": 4,
+        "StaticContentPath": "https://files.diariodarepublica.pt/StaticContent",
+        "TermoPesquisaAvancadaByConteudoAux": "",
+        "TipoAJ": "",
+        "TipoOrdenacaoIDAux": "8"
+      },
+      "IsParteFilterChange": false,
+      "OSFormatedElasticResults": {
+        "Hits": {
+          "Hits": {
+            "EmptyListItem": {
+              "Highlight": {
+                "Designacao": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Sumario": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Texto": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Title": {
+                  "EmptyListItem": "",
+                  "List": []
+                }
+              },
+              "id": "",
+              "index": "",
+              "score": "0",
+              "source": {
+                "Numero": "",
+                "consolidacaoVisibility": "",
+                "Regional": false,
+                "ClassName": "",
+                "Tipo": "",
+                "TipoAJ": "",
+                "Sumario": "",
+                "PaginaInicial": "0",
+                "TipoEN": "",
+                "Thesaurus_descritor": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "ConteudoTitle": "",
+                "EntidadeEmitente": "",
+                "DataPublicacao": "1900-01-01",
+                "Suplemento": "",
+                "Ordem": "0",
+                "EntidadePrincipal": "",
+                "consolidacaoEstado": "",
+                "Views": "0",
+                "DiplomaBase": "",
+                "PaginaFinal": "0",
+                "resumo": "",
+                "Serie": "",
+                "TextoNota": "",
+                "CPAlteracao": false,
+                "Fonte": "",
+                "TipoAssociacao": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Paginas": "",
+                "TextoAssociacao": "",
+                "concelho": "",
+                "NumeroInt": "0",
+                "Texto": "",
+                "NumeroAJ": "",
+                "resumoEN": "",
+                "Visibility": "",
+                "EntidadeResponsavel": "",
+                "Vigencia": "",
+                "assunto": "",
+                "DataDistribuicao": "1900-01-01",
+                "Tratamento": false,
+                "CreationDate": "1900-01-01T00:00:00",
+                "DataAssinatura": "1900-01-01",
+                "NumeroDR": "",
+                "DocType": "",
+                "Parte": "",
+                "EntidadeProponente": "",
+                "DiplomaFragmentadoId": "",
+                "Ano": "",
+                "Thesaurus_descritor_eq": "",
+                "Fragmentado": false,
+                "TextoEntradaVigor": "",
+                "SerieNR": "",
+                "Id": "",
+                "DataPublicacaoAJ": "1900-01-01",
+                "FileId": "0",
+                "Title": "",
+                "LinkSitemap": "",
+                "NumeroFonte": "",
+                "ConteudoId": "0",
+                "IsSelected": false,
+                "Thesaurus_descritor_np": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "ModificationDate": "1900-01-01T00:00:00",
+                "Title_bst_10k": "",
+                "TipoConteudo": "",
+                "ResumoAJ": "",
+                "EmissorEN": "",
+                "AjPublica": false,
+                "OrdemDR": "",
+                "WhenSearchable": "",
+                "Conteudo": false,
+                "Acronimo": "",
+                "Descritor_texto": "",
+                "DbId": "0",
+                "ConsolidacaoType": "",
+                "Emissor": "",
+                "Type": "",
+                "Designacao": "",
+                "empresa": "",
+                "DataEntradaVigor": "1900-01-01T00:00:00",
+                "Descritor": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Nota": {
+                  "EmptyListItem": "",
+                  "List": []
+                }
+              },
+              "type": ""
+            },
+            "List": []
+          },
+          "Max_score": "0",
+          "Total": {
+            "Relation": "",
+            "Value": "0"
+          }
+        },
+        "Timed_out": false,
+        "Took": "0",
+        "aggregations": {
+          "CalendarioAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "ConsolidacaoEstadoAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "ConsolidacaoVisibilityAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "DescritorAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "EmissorAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "EntidadeEmitenteAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "EntidadePrincipalAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "EntidadeProponenteAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "JurisAggs": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            }
+          },
+          "JurisprudenciaAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "ParteAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "SerieAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "TagAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "TipoAtoAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "TipoConteudoAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "TipoConteudoAggOutros": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "VigenciaAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          }
+        },
+        "shards": {
+          "Failed": "0",
+          "Skipped": "0",
+          "Successful": "0",
+          "Total": "0"
+        }
+      },
+      "PesquisaAvancadaFiltros": "eyJ0aXBvQ29udGV1ZG8iOlsiQXRvc1NlcmllMiJdLCJzZXJpZSI6WyJJSSJdLCJ0aXBvIjpbXSwiZW1pc3NvciI6WyJcIk11bmlj7XBpbyBkZSBCcmFnYVwiIl0sImVudGlkYWRlUHJvcG9uZW50ZSI6W10sImVudGlkYWRlUHJpbmNpcGFsIjpbXSwiZW50aWRhZGVFbWl0ZW50ZSI6W10sIkRlc2NyaXRvckxpc3QiOltdfQ==",
+      "DatasToShowOnTitle": "",
+      "Texto": "",
+      "ItemSelecionado": "",
+      "EmissorListAux": {
+        "EmptyListItem": {
+          "Doc_Count": "0",
+          "Id": "0",
+          "Key": ""
+        },
+        "List": []
+      },
+      "CountRenderEcra": -1,
+      "MaxRecordsAto": 10,
+      "ResultadosPorPaginaId": 4,
+      "PesquisaSimplesFiltro": "",
+      "PesquisaFiltros_Header": "",
+      "TipoOrdenacaoAuxList": {
+        "EmptyListItem": {
+          "Field": "",
+          "Id": 0,
+          "Is_Active": false,
+          "Label": "",
+          "Order": 0
+        },
+        "List": []
+      },
+      "AreaTematicaListAux": {
+        "EmptyListItem": {
+          "Doc_Count": "0",
+          "Key": ""
+        },
+        "List": []
+      },
+      "Pesquisa": {
+        "EmptyListItem": "",
+        "List": []
+      },
+      "IsLexionario": false,
+      "IsPageTracked": true,
+      "PesquisaAvancadaResultadoTexto": "",
+      "Ordenacoes": {
+        "List": [
+          {
+            "Field": "whenSearchable",
+            "Order": "desc"
+          },
+          {
+            "Field": "views",
+            "Order": "desc"
+          },
+          {
+            "Field": "dbId",
+            "Order": "desc"
+          }
+        ]
+      },
+      "DescritorListAux": {
+        "EmptyListItem": {
+          "Doc_Count": "0",
+          "Id": "0",
+          "Key": ""
+        },
+        "List": []
+      },
+      "ResultsPerPageDropdownVar": "25",
+      "TipoAtoGeralListAux": {
+        "EmptyListItem": {
+          "Doc_Count": "0",
+          "Id": "0",
+          "Key": ""
+        },
+        "List": []
+      },
+      "exportDoc": false,
+      "DestaqueExcertos": false,
+      "ParteListAux": {
+        "EmptyListItem": {
+          "Doc_Count": "0",
+          "Id": 0,
+          "Key": ""
+        },
+        "List": []
+      },
+      "OcultarRevogados": false,
+      "MensagemErro": "",
+      "HasErroPesquisa": false,
+      "TipoResultado": "",
+      "FiltrosPesquisaErro": {
+        "Erro": "",
+        "IsActive": true
+      },
+      "IsTipoAtoOpen": false,
+      "ResultadosElastic_Empty": {
+        "Hits": {
+          "Hits": {
+            "EmptyListItem": {
+              "Highlight": {
+                "Designacao": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Sumario": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Texto": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Title": {
+                  "EmptyListItem": "",
+                  "List": []
+                }
+              },
+              "id": "",
+              "index": "",
+              "score": "0",
+              "source": {
+                "Numero": "",
+                "consolidacaoVisibility": "",
+                "Regional": false,
+                "ClassName": "",
+                "Tipo": "",
+                "TipoAJ": "",
+                "Sumario": "",
+                "PaginaInicial": "0",
+                "TipoEN": "",
+                "Thesaurus_descritor": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "ConteudoTitle": "",
+                "EntidadeEmitente": "",
+                "DataPublicacao": "1900-01-01",
+                "Suplemento": "",
+                "Ordem": "0",
+                "EntidadePrincipal": "",
+                "consolidacaoEstado": "",
+                "Views": "0",
+                "DiplomaBase": "",
+                "PaginaFinal": "0",
+                "resumo": "",
+                "Serie": "",
+                "TextoNota": "",
+                "CPAlteracao": false,
+                "Fonte": "",
+                "TipoAssociacao": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Paginas": "",
+                "TextoAssociacao": "",
+                "concelho": "",
+                "NumeroInt": "0",
+                "Texto": "",
+                "NumeroAJ": "",
+                "resumoEN": "",
+                "Visibility": "",
+                "EntidadeResponsavel": "",
+                "Vigencia": "",
+                "assunto": "",
+                "DataDistribuicao": "1900-01-01",
+                "Tratamento": false,
+                "CreationDate": "1900-01-01T00:00:00",
+                "DataAssinatura": "1900-01-01",
+                "NumeroDR": "",
+                "DocType": "",
+                "Parte": "",
+                "EntidadeProponente": "",
+                "DiplomaFragmentadoId": "",
+                "Ano": "",
+                "Thesaurus_descritor_eq": "",
+                "Fragmentado": false,
+                "TextoEntradaVigor": "",
+                "SerieNR": "",
+                "Id": "",
+                "DataPublicacaoAJ": "1900-01-01",
+                "FileId": "0",
+                "Title": "",
+                "LinkSitemap": "",
+                "NumeroFonte": "",
+                "ConteudoId": "0",
+                "IsSelected": false,
+                "Thesaurus_descritor_np": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "ModificationDate": "1900-01-01T00:00:00",
+                "Title_bst_10k": "",
+                "TipoConteudo": "",
+                "ResumoAJ": "",
+                "EmissorEN": "",
+                "AjPublica": false,
+                "OrdemDR": "",
+                "WhenSearchable": "",
+                "Conteudo": false,
+                "Acronimo": "",
+                "Descritor_texto": "",
+                "DbId": "0",
+                "ConsolidacaoType": "",
+                "Emissor": "",
+                "Type": "",
+                "Designacao": "",
+                "empresa": "",
+                "DataEntradaVigor": "1900-01-01T00:00:00",
+                "Descritor": {
+                  "EmptyListItem": "",
+                  "List": []
+                },
+                "Nota": {
+                  "EmptyListItem": "",
+                  "List": []
+                }
+              },
+              "type": ""
+            },
+            "List": []
+          },
+          "Max_score": "0",
+          "Total": {
+            "Relation": "",
+            "Value": "0"
+          }
+        },
+        "Timed_out": false,
+        "Took": "0",
+        "aggregations": {
+          "CalendarioAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "ConsolidacaoEstadoAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "ConsolidacaoVisibilityAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "DescritorAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "EmissorAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "EntidadeEmitenteAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "EntidadePrincipalAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "EntidadeProponenteAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "JurisAggs": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            }
+          },
+          "JurisprudenciaAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "ParteAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "SerieAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "TagAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "TipoAtoAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "TipoConteudoAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "TipoConteudoAggOutros": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          },
+          "VigenciaAgg": {
+            "buckets": {
+              "EmptyListItem": {
+                "doc_count": "0",
+                "isActive": false,
+                "key": "",
+                "key_as_string": ""
+              },
+              "List": []
+            },
+            "doc_count_error_upper_bound": "0",
+            "sum_other_doc_count": "0"
+          }
+        },
+        "shards": {
+          "Failed": "0",
+          "Skipped": "0",
+          "Successful": "0",
+          "Total": "0"
+        }
+      },
+      "IsPesquisaSimples": false,
+      "NoTextFrom_PA": false,
+      "DataDe": "",
+      "ListaFiltrosEscolhidosParaQuery": {
+        "EmptyListItem": "",
+        "List": []
+      },
+      "MaxRecordsPerPage": 25,
+      "ComRevogadosAux": false,
+      "DataAte": "",
+      "IsFromEntidadeProponente": false,
+      "ConteudoId": "0",
+      "HasEmissorToSort": false,
+      "IsFromDecisaoJudicial": false,
+      "HasProponenteToSort": false,
+      "StartingSelectionParte": {
+        "EmptyListItem": {
+          "Description": "",
+          "GroupName": "",
+          "ImageUrlOrIconClass": "",
+          "Label": "",
+          "Value": ""
+        },
+        "List": []
+      },
+      "IsRended": false,
+      "IsFromEmissor": false,
+      "IsEntidadeEmitenteFilterChange": false,
+      "IsFromParte": false,
+      "exportTipo": "",
+      "StartIndex": 0,
+      "IsTipoAtoFilterChange": false,
+      "FiltrosDePesquisa": {
+        "paginaInicial": "0",
+        "sumario": "",
+        "tipo": {
+          "EmptyListItem": "",
+          "List": []
+        },
+        "dataDistribuicao": "",
+        "numero": "",
+        "DataAssinaturaDe": "1900-01-01",
+        "apendice": "",
+        "recorrente": "",
+        "relator": "",
+        "fasciculo": "",
+        "DataDistribuicaoDe": "1900-01-01",
+        "concelho": "",
+        "anuncio": "",
+        "paginaFinal": "0",
+        "numeroDoc": "",
+        "entidadeProponente": {
+          "EmptyListItem": "",
+          "List": []
+        },
+        "assunto": "",
+        "processo": "",
+        "dataPublicacaoAte": "1900-01-01",
+        "DescritorList": {
+          "EmptyListItem": "",
+          "List": []
+        },
+        "docType": "",
+        "parte": "",
+        "proferido": "",
+        "ano": "0",
+        "tipoConteudo": {
+          "List": [
+            "AtosSerie2"
+          ]
+        },
+        "emissor": {
+          "List": [
+            "\"Município de Braga\""
+          ]
+        },
+        "entidadePrincipal": {
+          "EmptyListItem": "",
+          "List": []
+        },
+        "texto": "",
+        "dataPublicacao": "",
+        "DataDistribuicaoAte": "1900-01-01",
+        "suplemento": "0",
+        "nif": "",
+        "entidadeEmitente": {
+          "EmptyListItem": "",
+          "List": []
+        },
+        "serie": {
+          "List": [
+            "II"
+          ]
+        },
+        "semestre": "",
+        "recorrido": "",
+        "IsLegConsolidadaSelected": false,
+        "dataPublicacaoDe": "1900-01-01",
+        "DataAssinaturaAte": "1900-01-01",
+        "numeroDR": "",
+        "IsFromData": false,
+        "dataAssinatura": "",
+        "empresa": ""
+      },
+      "IsPesquisaGuardada": {
+        "Boolean": false,
+        "Id": "0"
+      },
+      "IsFromData": false,
+      "Count": 0,
+      "TipoAtoForTematicaListAux": {
+        "EmptyListItem": {
+          "Doc_Count": "0",
+          "Key": ""
+        },
+        "List": []
+      },
+      "PesquisaHasDataFetched": false,
+      "exportExcel": false,
+      "IsFromAtoSocietario": false,
+      "StartingSelectionTipodeAtoTema": {
+        "EmptyListItem": {
+          "Description": "",
+          "GroupName": "",
+          "ImageUrlOrIconClass": "",
+          "Label": "",
+          "Value": ""
+        },
+        "List": []
+      },
+      "AreaTematica": "",
+      "exportPDF": false
+    }
+  },
+  "versionInfo": {
+    "apiVersion": "PRsQKjEXDVBC3ZSqkS8k6A",
+    "moduleVersion": "gpDCUcmzOgy69ab+vSBYPQ"
+  },
+  "viewName": "Pesquisas.PesquisaResultado"
+}
