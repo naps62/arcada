@@ -14,7 +14,7 @@ defmodule Arcada.Municipalities.Braga do
   import Ecto.Query
 
   alias Arcada.Repo
-  alias Arcada.Municipalities.Braga.{Item, Sources, SourceRun}
+  alias Arcada.Municipalities.Braga.{IngestWorker, Item, Sources, SourceRun, TextWorker}
 
   require Logger
 
@@ -37,6 +37,38 @@ defmodule Arcada.Municipalities.Braga do
 
     record_run(source, result)
     result
+  end
+
+  # Page caps for a full-history load (DRE pages hold 25 acts, listings 20).
+  @backfill_pages %{
+    "dre2" => 120,
+    "am" => 8,
+    "atas" => 15,
+    "editais" => 80,
+    "regulamentos" => 8,
+    "news" => 1,
+    "agenda" => 1,
+    "codigo" => 1
+  }
+
+  @doc """
+  Enqueue a one-off history load: one ingest job per source (page caps above),
+  plus a self-rescheduling text chain. Safe to repeat — ingest is idempotent.
+  Jobs run on the single-slot `:municipalities` queue, so sources load one at a
+  time. Works whether or not `BRAGA_INGEST` is set. Returns the inserted jobs.
+
+      bin/arcada rpc 'Arcada.Municipalities.Braga.backfill()'
+  """
+  def backfill(pages \\ @backfill_pages) do
+    ingest_jobs =
+      for {source, n} <- pages do
+        %{source: source, max_pages: n, backfill: true}
+        |> IngestWorker.new()
+        |> Oban.insert!()
+      end
+
+    text_job = %{backfill: true, limit: 25} |> TextWorker.new(schedule_in: 60) |> Oban.insert!()
+    ingest_jobs ++ [text_job]
   end
 
   @doc "Upsert normalized item attrs. Returns `%{fetched: n, inserted: m}`."

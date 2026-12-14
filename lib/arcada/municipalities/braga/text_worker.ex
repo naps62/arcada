@@ -8,7 +8,9 @@ defmodule Arcada.Municipalities.Braga.TextWorker do
   `text_status` and retried at most `@max_attempts` times, so a 100 MB zip posing
   as a PDF is tried, labelled `too_large`, and left alone.
 
-  Args: `%{"limit" => 20}` (default 20). No-op unless ingestion is enabled.
+  Args: `%{"limit" => 20}` (default 20). No-op unless ingestion is enabled or the
+  job carries `"backfill" => true`; a backfill job schedules its own successor
+  until nothing is pending, so a full history drains in one chain.
   """
   use Oban.Worker, queue: :municipalities, max_attempts: 1
 
@@ -24,8 +26,15 @@ defmodule Arcada.Municipalities.Braga.TextWorker do
 
   @impl Oban.Worker
   def perform(%Oban.Job{args: args}) do
-    if Braga.ingest_enabled?() do
+    backfill? = args["backfill"] == true
+
+    if Braga.ingest_enabled?() or backfill? do
       run(Map.get(args, "limit", 20))
+      # Without pdftotext rows never leave `pending`; don't chain forever.
+      if (backfill? and System.find_executable("pdftotext")) && pending(1) != [],
+        do: args |> new(schedule_in: 5) |> Oban.insert()
+
+      :ok
     else
       :ok
     end
