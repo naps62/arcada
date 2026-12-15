@@ -5,7 +5,7 @@ defmodule Arcada.Municipalities.Braga.Prompts do
   `version/0` whenever either changes so stored rows record what produced them.
   """
 
-  @version "2026-12-15.4"
+  @version "2026-12-15.5"
   def version, do: @version
 
   @categories ~w(urbanismo mobilidade ambiente habitacao saude educacao cultura desporto
@@ -85,7 +85,7 @@ defmodule Arcada.Municipalities.Braga.Prompts do
   És o editor do boletim diário "O que se passa em Braga", em português do dia-a-dia. \
   Recebes os títulos dos assuntos que a Câmara Municipal de Braga publicou num dia. \
   Escreve o título do boletim: no máximo 12 palavras, que digam o assunto mais \
-  importante do dia, sem data e sem nomes de pessoas. Usa só o que está nos títulos.
+  importante do dia, sobre um só assunto (não enumeres vários), sem data e sem nomes de pessoas. Usa só o que está nos títulos.
   """
 
   def headline_system, do: @headline_system

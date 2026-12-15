@@ -16,7 +16,9 @@ defmodule Arcada.Municipalities.Braga.PipelineTest do
         schema["required"] == ["title"] ->
           if Process.get(:headline_fails),
             do: {:error, :unparseable_reply},
-            else: {:ok, %{"title" => "Dia em Braga; segundo assunto"}, %{model: "stub"}}
+            else:
+              {:ok, %{"title" => Process.get(:headline_title, "Dia em Braga; segundo assunto")},
+               %{model: "stub"}}
 
         true ->
           title = Regex.run(~r/^Título: (.*)$/m, user) |> List.last()
@@ -200,6 +202,13 @@ defmodule Arcada.Municipalities.Braga.PipelineTest do
       dg.sections |> Enum.flat_map(& &1["entries"]) |> Enum.map(& &1["headline"]) |> Enum.sort()
 
     assert heads == ["Discussão pública (n.º 111/2025)", "Discussão pública (n.º 222/2025)"]
+  end
+
+  test "a title listing several topics keeps the first one" do
+    {:ok, _} = Pipeline.summarize_item(item(1, %{title: "Corte de trânsito na Rua Nova"}))
+    Process.put(:headline_title, "Cortes de trânsito, loteamento em Crespos e concurso público")
+    {:ok, dg} = Pipeline.build_digest(~D[2026-12-11])
+    assert dg.title == "Cortes de trânsito"
   end
 
   test "a long joined title is clamped to its first topic" do
