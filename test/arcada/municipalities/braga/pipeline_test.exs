@@ -9,42 +9,28 @@ defmodule Arcada.Municipalities.Braga.PipelineTest do
 
   defmodule StubLLM do
     @moduledoc false
-    # Items: relevance from the title; digest: groups everything the model was shown.
     def complete(_system, user, schema, _opts \\ []) do
       send(self(), {:llm, user})
 
-      if schema["required"] |> Enum.member?("worth_posting") do
-        ids = Regex.scan(~r/^id=(\d+) /m, user) |> Enum.map(fn [_, i] -> String.to_integer(i) end)
-        keep = Enum.take(ids, 2)
+      cond do
+        schema["required"] == ["title", "intro"] ->
+          if Process.get(:headline_fails),
+            do: {:error, :unparseable_reply},
+            else: {:ok, %{"title" => "Dia em Braga", "intro" => ""}, %{model: "stub"}}
 
-        {:ok,
-         %{
-           "worth_posting" => keep != [],
-           "title" => "Dia em Braga",
-           "intro" => "",
-           "sections" => [
-             %{
-               "title" => "Trânsito",
-               "entries" => [
-                 %{"text" => "Cortes", "item_ids" => keep ++ [999_999]},
-                 %{"text" => "Inventada", "item_ids" => [999_999]}
-               ]
-             }
-           ],
-           "omitted_item_ids" => ids -- keep
-         }, %{model: "stub", input_tokens: 10, output_tokens: 5}}
-      else
-        rel = if user =~ "Baixa", do: "baixa", else: "alta"
+        true ->
+          title = Regex.run(~r/^Título: (.*)$/m, user) |> List.last()
+          rel = if title =~ "rotina", do: "baixa", else: "alta"
 
-        {:ok,
-         %{
-           "headline" => "Título",
-           "summary" => "Resumo",
-           "relevance" => rel,
-           "category" => "mobilidade",
-           "key_date" => nil,
-           "routine" => rel == "baixa"
-         }, %{model: "stub", input_tokens: 100, output_tokens: 20}}
+          {:ok,
+           %{
+             "headline" => title,
+             "summary" => "Resumo de #{title}.",
+             "relevance" => rel,
+             "category" => if(title =~ "trânsito", do: "mobilidade", else: "urbanismo"),
+             "key_date" => "",
+             "routine" => rel == "baixa"
+           }, %{model: "stub", input_tokens: 100, output_tokens: 20}}
       end
     end
   end
@@ -115,28 +101,54 @@ defmodule Arcada.Municipalities.Braga.PipelineTest do
   test "summarize_item stores the triage and is replaced on rerun" do
     a = item(1)
 
-    assert {:ok, %Summary{relevance: "alta", category: "mobilidade", model: "stub"}} =
+    assert {:ok, %Summary{relevance: "alta", category: "urbanismo", model: "stub"}} =
              Pipeline.summarize_item(a)
 
     assert {:ok, _} = Pipeline.summarize_item(a)
     assert Repo.aggregate(Summary, :count) == 1
   end
 
-  test "build_digest keeps only valid ids and records omissions" do
-    items = for n <- 1..4, do: item(n)
+  test "build_digest dedupes, drops routine items and groups by category" do
+    titles = [
+      "Corte de trânsito na Rua Nova",
+      "Corte de trânsito na Rua Nova",
+      "Consulta pública do regulamento de resíduos urbanos",
+      "Aviso de rotina administrativa"
+    ]
+
+    items = for {t, n} <- Enum.with_index(titles, 1), do: item(n, %{title: t})
     for i <- items, do: {:ok, _} = Pipeline.summarize_item(i)
+    [a, b, c, d] = Enum.map(items, & &1.id)
 
-    assert {:ok, %Digest{status: "ready"} = d} = Pipeline.build_digest(~D[2026-12-11])
-    [a, b | rest] = Enum.map(items, & &1.id)
+    assert {:ok, %Digest{status: "ready"} = dg} = Pipeline.build_digest(~D[2026-12-11])
 
-    assert d.title == "Dia em Braga"
-    assert [%{"title" => "Trânsito", "entries" => [%{"item_ids" => ids}]}] = d.sections
-    assert Enum.sort(ids) == Enum.sort([a, b])
-    assert Enum.sort(d.omitted_item_ids) == Enum.sort(rest)
+    assert dg.title == "Dia em Braga"
+    assert dg.omitted_item_ids == [d]
+    assert Enum.sort(dg.item_ids) == Enum.sort([a, b, c])
+
+    by_title = Map.new(dg.sections, &{&1["title"], &1["entries"]})
+    assert [%{"item_ids" => [^a, ^b], "text" => text}] = by_title["Trânsito e mobilidade"]
+    assert text =~ "mais 1 aviso semelhante"
+    assert [%{"item_ids" => [^c]}] = by_title["Urbanismo e obras"]
 
     # Rebuilding replaces the day's digest.
     assert {:ok, _} = Pipeline.build_digest(~D[2026-12-11])
     assert Repo.aggregate(Digest, :count) == 1
+  end
+
+  test "a failing headline call falls back to a plain title instead of failing the day" do
+    i = item(1, %{title: "Corte de trânsito na Rua Nova"})
+    {:ok, _} = Pipeline.summarize_item(i)
+    Process.put(:headline_fails, true)
+
+    assert {:ok, %Digest{status: "ready", title: "Braga: 11/12/2026"}} =
+             Pipeline.build_digest(~D[2026-12-11])
+  end
+
+  test "a day with only routine items is empty" do
+    i = item(1, %{title: "Aviso de rotina"})
+    {:ok, _} = Pipeline.summarize_item(i)
+    assert {:ok, %Digest{status: "empty"}} = Pipeline.build_digest(~D[2026-12-11])
   end
 
   test "a day with no summaries produces an empty digest without calling the model" do
