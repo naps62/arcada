@@ -61,14 +61,15 @@ Rules, whatever the mechanism:
 
 Prod iex (release rpc / remote shell):
 
-- TODO(HOM-22): host and SSH command to reach the Dokploy VM.
-- TODO(HOM-22): command to run inside the `oqm-app-byl8ru` container. The release node is `arcada@127.0.0.1` (distribution is loopback-only, see `rel/env.sh.eex`), so rpc/remote must run inside the container.
-- Shape once wired: `bin/arcada rpc 'Arcada.Repo.aggregate(Arcada.Register.Act, :count) |> IO.inspect()'`. Interactive: `bin/arcada remote` (read-only discipline still applies).
+- Not available yet. Do not SSH or `docker exec` into the Dokploy VM: that exposes the whole VM, not just Arcada.
+- Planned: a bearer-token eval endpoint inside the app at `iex.arcada.a.naps.pt`, pending an Arcada task and operator sign-off. TODO: document the invocation once it ships.
+- rpc will run with the app's full DB rights and cannot be made read-only, so the read-only rule above is on you. The release node is `arcada@127.0.0.1` (loopback-only, see `rel/env.sh.eex`).
 
 Prod psql:
 
-- TODO(HOM-22): hostname (planned per-service subdomain, e.g. `psql.arcada.a.naps.pt`) and psql command line.
-- TODO(HOM-22): read-only DB role name and where its credentials come from (never inline them in commands or notes).
-- Writes need operator approval and a write-capable role, which agents do not have by default.
-
-Fill these in when HOM-22 delivers final commands.
+- Host `psql.arcada.a.naps.pt`, port 443 (Traefik TCP route, SNI, admin ACL: LAN/VPN only), database `arcada_prod`, role `arcada_ro`. The role is SELECT-only on `public`, with a 30 s statement timeout and 5 connections max.
+- Needs a PG17 client for direct TLS (`sslmode=require sslnegotiation=direct`). yolo has none by default; use `nix shell nixpkgs#postgresql_17`.
+- The password is in `~/.config/arcada/ro_password` on yolo. Never print or commit it. Verified command:
+  `PGPASSWORD="$(cat ~/.config/arcada/ro_password)" nix shell nixpkgs#postgresql_17 -c psql 'host=psql.arcada.a.naps.pt port=443 dbname=arcada_prod user=arcada_ro sslmode=require sslnegotiation=direct' -c '\dt'`
+- Writes need operator approval and a write-capable role, which agents do not have.
+- Convention for other projects: `<service>.<project>.a.naps.pt`.
