@@ -33,6 +33,9 @@ defmodule Arcada.Municipalities.Braga.Prompts do
   - baixa: rotina administrativa que quase ninguém precisa de ler (notificações a um \
   interessado, procedimentos de pessoal, designações internas, retificações menores).
 
+  Em key_date escreve a data ou o prazo mais importante (por exemplo "até 25 de dezembro"), \
+  ou deixa vazio se não houver.
+
   Marca "routine" como verdadeiro quando o documento é um ato administrativo repetitivo \
   do mesmo tipo que sai todos os dias.
   """
@@ -49,7 +52,9 @@ defmodule Arcada.Municipalities.Braga.Prompts do
         "summary" => %{"type" => "string"},
         "relevance" => %{"type" => "string", "enum" => ~w(alta media baixa)},
         "category" => %{"type" => "string", "enum" => @categories},
-        "key_date" => %{"type" => ["string", "null"]},
+        # Plain string (empty when none): nullable unions are not accepted by every
+        # structured-output backend.
+        "key_date" => %{"type" => "string"},
         "routine" => %{"type" => "boolean"}
       }
     }
