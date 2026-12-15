@@ -46,12 +46,29 @@ defmodule Arcada.Municipalities.Braga.LLM do
       started = System.monotonic_time(:millisecond)
 
       with {:ok, text, usage} <- call(provider, model, system, user, schema, opts),
-           {:ok, obj} <- Prompt.decode(text) do
+           {:ok, obj} <- decode(text, opts) do
         {:ok, obj, Map.put(usage, :model, model) |> Map.put(:duration_ms, elapsed(started))}
       else
         {:error, _} = err -> err
         _ -> {:error, :unparseable_reply}
       end
+    end
+  end
+
+  # With `text_field: "title"`, a plain-text reply (no JSON) is accepted as that
+  # field: small models often answer a one-field request with just the text.
+  defp decode(text, opts) do
+    case Prompt.decode(text) do
+      {:ok, _} = ok ->
+        ok
+
+      {:error, _} = err ->
+        field = opts[:text_field]
+        plain = text |> String.trim() |> String.trim("\"")
+
+        if field && plain != "" && not String.contains?(plain, ["{", "}", "\n"]),
+          do: {:ok, %{field => plain}},
+          else: err
     end
   end
 

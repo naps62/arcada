@@ -141,7 +141,8 @@ defmodule Arcada.Municipalities.Braga.Pipeline do
     result =
       Enum.find_value(1..2, fn _ ->
         case LLM.complete(Prompts.headline_system(), user, Prompts.headline_schema(),
-               max_tokens: 300
+               max_tokens: 300,
+               text_field: "title"
              ) do
           {:ok, %{"title" => t}, usage} when is_binary(t) and t != "" ->
             {clamp_title(t), usage}
@@ -161,9 +162,21 @@ defmodule Arcada.Municipalities.Braga.Pipeline do
   # A small model sometimes joins several topics with ";" or runs on: keep the
   # first topic, at most @title_chars characters, cut at a word boundary.
   @title_chars 90
+  # A long title with a comma is "A, B e C" (several topics joined): keep the first.
+  defp first_of_list(title) do
+    if String.length(title) > 50 and String.contains?(title, ","),
+      do: title |> String.split(",", parts: 2) |> hd(),
+      else: title
+  end
+
   defp clamp_title(title) do
     first =
-      title |> String.split(";", parts: 2) |> hd() |> String.trim() |> String.trim_trailing(".")
+      title
+      |> String.split(";", parts: 2)
+      |> hd()
+      |> first_of_list()
+      |> String.trim()
+      |> String.trim_trailing(".")
 
     if String.length(first) <= @title_chars do
       first
