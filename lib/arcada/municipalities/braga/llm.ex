@@ -19,7 +19,7 @@ defmodule Arcada.Municipalities.Braga.LLM do
   alias Arcada.Summarizer.Adapters.{Api, Ssh}
   alias Arcada.Summarizer.Prompt
 
-  @max_tokens 8_000
+  @default_max_tokens 1_500
 
   @type usage :: %{
           model: String.t() | nil,
@@ -28,20 +28,24 @@ defmodule Arcada.Municipalities.Braga.LLM do
           cost_usd: term
         }
 
-  @doc "Complete `user` under `system`, constrained to `schema`. Returns the decoded JSON object."
-  def complete(system, user, schema) do
+  @doc """
+  Complete `user` under `system`, constrained to `schema`. Returns the decoded JSON
+  object. `opts[:max_tokens]` caps the reply (default #{@default_max_tokens}); a
+  reply cut off by the cap is `{:error, :truncated}`, never a half-parsed object.
+  """
+  def complete(system, user, schema, opts \\ []) do
     mod = Application.get_env(:arcada, :braga_llm, __MODULE__)
 
     if mod == __MODULE__,
-      do: do_complete(system, user, schema),
-      else: mod.complete(system, user, schema)
+      do: do_complete(system, user, schema, opts),
+      else: mod.complete(system, user, schema, opts)
   end
 
-  defp do_complete(system, user, schema) do
+  defp do_complete(system, user, schema, opts) do
     with {:ok, provider, model} <- provider() do
       started = System.monotonic_time(:millisecond)
 
-      with {:ok, text, usage} <- call(provider, model, system, user, schema),
+      with {:ok, text, usage} <- call(provider, model, system, user, schema, opts),
            {:ok, obj} <- Prompt.decode(text) do
         {:ok, obj, Map.put(usage, :model, model) |> Map.put(:duration_ms, elapsed(started))}
       else
@@ -50,6 +54,8 @@ defmodule Arcada.Municipalities.Braga.LLM do
       end
     end
   end
+
+  defp max_tokens(opts), do: Keyword.get(opts, :max_tokens, @default_max_tokens)
 
   defp elapsed(started), do: System.monotonic_time(:millisecond) - started
 
@@ -60,10 +66,10 @@ defmodule Arcada.Municipalities.Braga.LLM do
     end
   end
 
-  defp call(%Provider{kind: :anthropic} = p, model, system, user, schema) do
+  defp call(%Provider{kind: :anthropic} = p, model, system, user, schema, opts) do
     body = %{
       "model" => model,
-      "max_tokens" => @max_tokens,
+      "max_tokens" => max_tokens(opts),
       "system" => system,
       "messages" => [%{"role" => "user", "content" => user}],
       "output_config" => %{"format" => %{"type" => "json_schema", "schema" => schema}}
@@ -82,7 +88,7 @@ defmodule Arcada.Municipalities.Braga.LLM do
     end
   end
 
-  defp call(%Provider{kind: :openai, base_url: base} = p, model, system, user, schema)
+  defp call(%Provider{kind: :openai, base_url: base} = p, model, system, user, schema, opts)
        when is_binary(base) and base != "" do
     body = %{
       "model" => model,
@@ -91,6 +97,7 @@ defmodule Arcada.Municipalities.Braga.LLM do
         %{"role" => "user", "content" => user}
       ],
       "response_format" => %{"type" => "json_object"},
+      "max_tokens" => max_tokens(opts),
       "temperature" => 0.2
     }
 
@@ -101,6 +108,10 @@ defmodule Arcada.Municipalities.Braga.LLM do
     url = String.trim_trailing(base, "/") <> "/chat/completions"
 
     case post_openai(url, headers, body) do
+      {:ok, %{status: 200, body: %{"choices" => [%{"finish_reason" => "length"} | _]}}} ->
+        Logger.warning("braga llm: reply cut off at max_tokens=#{max_tokens(opts)}")
+        {:error, :truncated}
+
       {:ok, %{status: 200, body: %{"choices" => [%{"message" => %{"content" => c}} | _]} = r}}
       when is_binary(c) ->
         u = r["usage"] || %{}
@@ -118,7 +129,7 @@ defmodule Arcada.Municipalities.Braga.LLM do
     end
   end
 
-  defp call(%Provider{kind: :ssh, ssh_host: host} = p, model, system, user, schema)
+  defp call(%Provider{kind: :ssh, ssh_host: host} = p, model, system, user, schema, _opts)
        when is_binary(host) and host != "" do
     prompt = system <> "\n\n" <> json_instruction(schema) <> "\n\n" <> user
     tmp = Path.join(System.tmp_dir!(), "braga_prompt_#{System.unique_integer([:positive])}")
@@ -138,7 +149,8 @@ defmodule Arcada.Municipalities.Braga.LLM do
     end
   end
 
-  defp call(_provider, _model, _system, _user, _schema), do: {:error, :provider_not_configured}
+  defp call(_provider, _model, _system, _user, _schema, _opts),
+    do: {:error, :provider_not_configured}
 
   # llama.cpp turns json_object into a grammar sampler that some model vocabs
   # reject with a 400; the prompt already demands JSON, so retry once without it.
