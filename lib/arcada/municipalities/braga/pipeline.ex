@@ -16,7 +16,9 @@ defmodule Arcada.Municipalities.Braga.Pipeline do
   alias Arcada.Municipalities.Braga.{Digest, Item, LLM, Prompts, Summary}
 
   @text_chars 12_000
-  @max_digest_items 150
+  # The local model has a 32k context window shared by prompt and reply.
+  @max_digest_items 80
+  @digest_max_tokens 6_000
 
   @doc "Items that can be summarized and have no summary yet (newest first)."
   def pending_items(limit, opts \\ []) do
@@ -119,7 +121,9 @@ defmodule Arcada.Municipalities.Braga.Pipeline do
       user = Prompts.digest_user(date, rows)
 
       with {:ok, obj, usage} <-
-             LLM.complete(Prompts.digest_system(), user, Prompts.digest_schema()) do
+             LLM.complete(Prompts.digest_system(), user, Prompts.digest_schema(),
+               max_tokens: @digest_max_tokens
+             ) do
         ids = MapSet.new(rows, fn {i, _} -> i.id end)
         store_digest(date, digest_attrs(obj, ids, usage))
       end

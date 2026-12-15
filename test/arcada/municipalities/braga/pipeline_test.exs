@@ -10,7 +10,7 @@ defmodule Arcada.Municipalities.Braga.PipelineTest do
   defmodule StubLLM do
     @moduledoc false
     # Items: relevance from the title; digest: groups everything the model was shown.
-    def complete(_system, user, schema) do
+    def complete(_system, user, schema, _opts \\ []) do
       send(self(), {:llm, user})
 
       if schema["required"] |> Enum.member?("worth_posting") do
