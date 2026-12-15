@@ -118,23 +118,6 @@ defmodule Arcada.Municipalities.Braga.LLM do
     end
   end
 
-  # llama.cpp turns json_object into a grammar sampler that some model vocabs
-  # reject with a 400; the prompt already demands JSON, so retry once without it.
-  defp post_openai(url, headers, body) do
-    req = fn b ->
-      Req.post(url, json: b, headers: headers, retry: :transient, receive_timeout: 300_000)
-    end
-
-    case req.(body) do
-      {:ok, %{status: 400}} ->
-        Logger.info("braga llm: 400 with json_object; retrying without response_format")
-        req.(Map.delete(body, "response_format"))
-
-      other ->
-        other
-    end
-  end
-
   defp call(%Provider{kind: :ssh, ssh_host: host} = p, model, system, user, schema)
        when is_binary(host) and host != "" do
     prompt = system <> "\n\n" <> json_instruction(schema) <> "\n\n" <> user
@@ -156,6 +139,23 @@ defmodule Arcada.Municipalities.Braga.LLM do
   end
 
   defp call(_provider, _model, _system, _user, _schema), do: {:error, :provider_not_configured}
+
+  # llama.cpp turns json_object into a grammar sampler that some model vocabs
+  # reject with a 400; the prompt already demands JSON, so retry once without it.
+  defp post_openai(url, headers, body) do
+    req = fn b ->
+      Req.post(url, json: b, headers: headers, retry: :transient, receive_timeout: 300_000)
+    end
+
+    case req.(body) do
+      {:ok, %{status: 400}} ->
+        Logger.info("braga llm: 400 with json_object; retrying without response_format")
+        req.(Map.delete(body, "response_format"))
+
+      other ->
+        other
+    end
+  end
 
   # `claude -p --output-format json` wraps the reply as `{"result": "...", "usage": ...}`.
   defp unwrap_envelope(out) do
