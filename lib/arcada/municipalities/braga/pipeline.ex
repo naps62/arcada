@@ -162,9 +162,11 @@ defmodule Arcada.Municipalities.Braga.Pipeline do
   # A small model sometimes joins several topics with ";" or runs on: keep the
   # first topic, at most @title_chars characters, cut at a word boundary.
   @title_chars 90
-  # "A, B e C" (three topics joined) → the first topic only.
+  # A long title with a comma is "A, B e C" (several topics joined): keep the first.
   defp first_of_list(title) do
-    if length(String.split(title, ",")) > 2, do: hd(String.split(title, ",")), else: title
+    if String.length(title) > 60 and String.contains?(title, ","),
+      do: title |> String.split(",", parts: 2) |> hd(),
+      else: title
   end
 
   defp clamp_title(title) do
