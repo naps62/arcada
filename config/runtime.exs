@@ -115,6 +115,10 @@ config :arcada, Oban, queues: [summarize: summarize_concurrency]
 # any public page. `mix braga.ingest` works regardless of this flag.
 config :arcada, :braga_ingest, System.get_env("BRAGA_INGEST") == "true"
 
+# Braga summaries + daily digest use the active summarizer provider (LLM spend),
+# so they have their own switch. `Braga.Pipeline.backfill/1` works without it.
+config :arcada, :braga_digest, System.get_env("BRAGA_DIGEST") == "true"
+
 # Reply-To for account emails. We send from a no-reply address; set this to a
 # real monitored inbox (e.g. a SimpleLogin alias) so replies reach you. Read in
 # every env so it also shows in the dev mailbox preview. Unset → plain no-reply.
