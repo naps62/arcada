@@ -98,7 +98,7 @@ defmodule Arcada.Municipalities.Braga.Pipeline do
        summary: s,
        relevance: r,
        category: if(obj["category"] in Prompts.categories(), do: obj["category"], else: "outro"),
-       key_date: obj["key_date"],
+       key_date: blank_to_nil(obj["key_date"]),
        routine: obj["routine"] == true
      }}
   end
