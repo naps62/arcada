@@ -8,6 +8,7 @@ defmodule ArcadaWeb.AdminBragaLive do
   use ArcadaWeb, :live_view_admin
 
   alias Arcada.Municipalities.Braga
+  alias Arcada.Municipalities.Braga.Pipeline
 
   @limit 100
   @preview_chars 6_000
@@ -25,6 +26,8 @@ defmodule ArcadaWeb.AdminBragaLive do
     {:noreply,
      assign(socket,
        stats: Braga.stats(),
+       digests: Pipeline.list_digests(7),
+       open_summary: open && Pipeline.get_summary(open.id),
        runs: Map.new(Braga.runs(), &{&1.source, &1}),
        kinds: Braga.kinds(source),
        items: Braga.list_items(source: source, kind: kind, q: q, limit: @limit),
@@ -72,6 +75,40 @@ defmodule ArcadaWeb.AdminBragaLive do
           Admin only; not shown on any public page.
         </p>
       </header>
+
+      <section class="mt-6">
+        <h2 class="border-b-2 border-rule-strong pb-2 text-[0.6875rem] font-semibold uppercase tracking-[0.1em] text-muted">
+          Daily digests
+        </h2>
+        <p :if={@digests == []} class="mt-3 text-sm text-muted">
+          No digests yet. Run <code>Braga.Pipeline.backfill/1</code> or enable BRAGA_DIGEST.
+        </p>
+        <article :for={d <- @digests} class="mt-4">
+          <p class="text-xs tabular-nums text-muted">
+            {d.date} · {d.model} · {length(d.item_ids)} items
+          </p>
+          <p :if={d.status == "empty"} class="text-sm text-muted">Nothing worth posting.</p>
+          <div :if={d.status == "ready"}>
+            <h3 class="font-display text-lg text-ink">{d.title}</h3>
+            <p :if={d.intro} class="mt-1 text-sm text-ink">{d.intro}</p>
+            <div :for={sec <- d.sections} class="mt-3">
+              <h4 class="text-sm font-semibold text-ink">{sec["title"]}</h4>
+              <ul class="mt-1 list-disc space-y-1 pl-5 text-sm text-ink">
+                <li :for={e <- sec["entries"]}>
+                  {e["text"]}
+                  <.link
+                    :for={id <- e["item_ids"]}
+                    patch={~p"/admin/braga?open=#{id}"}
+                    class="ml-1 text-xs text-primary hover:underline"
+                  >
+                    [{id}]
+                  </.link>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </section>
 
       <table class="mt-6 w-full text-sm">
         <thead class="text-left text-xs text-muted">
@@ -184,6 +221,15 @@ defmodule ArcadaWeb.AdminBragaLive do
               :if={@open && @open.id == item.id}
               class="mt-3 rounded-md border border-border p-4 text-sm"
             >
+              <div :if={@open_summary} class="mb-3 rounded-md bg-surface p-3">
+                <p class="font-medium text-ink">{@open_summary.headline}</p>
+                <p class="mt-1 text-ink">{@open_summary.summary}</p>
+                <p class="mt-1 text-xs text-muted">
+                  {@open_summary.relevance} · {@open_summary.category}
+                  <span :if={@open_summary.routine}>· rotina</span>
+                  <span :if={@open_summary.key_date}>· {@open_summary.key_date}</span>
+                </p>
+              </div>
               <p :if={item.summary} class="text-ink">{item.summary}</p>
               <p class="mt-2 flex flex-wrap gap-x-4 text-xs">
                 <a
