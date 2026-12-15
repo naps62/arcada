@@ -136,6 +136,41 @@ defmodule Arcada.Municipalities.Braga.PipelineTest do
     assert Repo.aggregate(Digest, :count) == 1
   end
 
+  test "similar notices for different processes stay separate; the same process merges across sources" do
+    mk = fn n, title, extra -> item(n, Map.merge(%{title: title}, extra)) end
+
+    a = mk.(1, "Alteração à licença do loteamento Lomar — Processo n.º 111/2025", %{})
+    b = mk.(2, "Alteração à licença do loteamento Lomar — Processo n.º 222/2025", %{})
+    # Same process as `a`, published again by the Diário da República.
+    c =
+      mk.(3, "x", %{
+        source: "dre2",
+        kind: "Edital",
+        summary: "Alteração à licença do loteamento Lomar — Processo n.º 111/2025"
+      })
+
+    Repo.get!(Braga.Item, c.id) |> Ecto.Changeset.change(title: nil) |> Repo.update!()
+
+    for i <- [a, b, c], do: {:ok, _} = Pipeline.summarize_item(Repo.get!(Braga.Item, i.id))
+    # The stub headlines each item from its title line; give the DRE twin a's headline.
+    s = Pipeline.get_summary(c.id)
+    s |> Ecto.Changeset.change(headline: Pipeline.get_summary(a.id).headline) |> Repo.update!()
+
+    {:ok, dg} = Pipeline.build_digest(~D[2026-12-11])
+    entries = dg.sections |> Enum.flat_map(& &1["entries"]) |> Enum.map(& &1["item_ids"])
+
+    assert Enum.sort(entries) == Enum.sort([[a.id, c.id], [b.id]])
+  end
+
+  test "an item the model filed under outro is placed by keyword" do
+    i = item(1, %{title: "Alteração ao loteamento da Rua Nova"})
+    {:ok, s} = Pipeline.summarize_item(i)
+    s |> Ecto.Changeset.change(category: "outro") |> Repo.update!()
+
+    {:ok, dg} = Pipeline.build_digest(~D[2026-12-11])
+    assert [%{"title" => "Urbanismo e obras"}] = dg.sections
+  end
+
   test "a failing headline call falls back to a plain title instead of failing the day" do
     i = item(1, %{title: "Corte de trânsito na Rua Nova"})
     {:ok, _} = Pipeline.summarize_item(i)
