@@ -39,18 +39,30 @@ defmodule Arcada.Municipalities.Braga.DigestBuilder do
 
   @rank %{"alta" => 0, "media" => 1, "baixa" => 2}
 
+  @urbanism ~r/loteament|licen[cç]a|edifica|urbaniza|alvar[aá]|discuss[aã]o p[uú]blica|obras?\b|empreitada|constru[cç]|\bplano\b|\bPDM\b|arruamento|requalifica/iu
+
+  # Individual notices never worth a line in the daily post, whatever relevance
+  # the model gave them (vehicle abandonment and similar personal notifications).
+  @routine ~r/abandono (de )?ve[ií]culo|ve[ií]culo.{0,20}abandonado|notifica[cç][aã]o.{0,30}(propriet[aá]rio|interessado)/iu
+
+  defp keep?(item, summary) do
+    summary.relevance != "baixa" and
+      not (Enum.join([summary.headline, item.title], " ") =~ @routine)
+  end
+
   @doc """
   `rows` is `[{item, summary}]`. Returns `%{sections: [...], item_ids: [...],
   omitted_item_ids: [...]}` where each section is
   `%{"title" => _, "entries" => [%{"headline" => _, "text" => _, "item_ids" => [_]}]}`.
   """
   def build(rows) do
-    {keep, dropped} = Enum.split_with(rows, fn {_i, s} -> s.relevance != "baixa" end)
+    {keep, dropped} = Enum.split_with(rows, fn {i, s} -> keep?(i, s) end)
 
     clusters =
       keep
       |> Enum.sort_by(fn {i, s} -> {Map.fetch!(@rank, s.relevance), i.id} end)
       |> cluster()
+      |> disambiguate()
 
     sections =
       clusters
@@ -72,6 +84,12 @@ defmodule Arcada.Municipalities.Braga.DigestBuilder do
 
   # The model's category wins unless it said "outro"; then obvious keywords in the
   # text decide, since a small model often parks loteamentos and traffic notices there.
+  defp section_title(%{lead_summary: %{category: cat}} = c) when cat in ["urbanismo", "obras"] do
+    # A small model over-files things under urbanismo (e.g. a visit programme):
+    # require an urbanism word somewhere in the text.
+    if identity_text(c) =~ @urbanism, do: "Urbanismo e obras", else: "Outros avisos"
+  end
+
   defp section_title(%{lead_summary: %{category: cat}}) when cat not in [nil, "outro"],
     do: Map.get(@section_titles, cat, "Outros avisos")
 
@@ -79,8 +97,7 @@ defmodule Arcada.Municipalities.Braga.DigestBuilder do
 
   defp keyword_section(text) do
     cond do
-      text =~
-          ~r/loteament|licen[cç]a|edifica|urbaniza|alvar[aá]|discuss[aã]o p[uú]blica|obras?\b/iu ->
+      text =~ @urbanism ->
         "Urbanismo e obras"
 
       text =~ ~r/tr[aâ]nsito|circula[cç][aã]o|estacionamento|via p[uú]blica/iu ->
@@ -134,10 +151,33 @@ defmodule Arcada.Municipalities.Braga.DigestBuilder do
   defp refs(item) do
     text = if item.source == "dre2", do: item.summary, else: item.title
 
-    ~r/\d+\/\d{2,4}/
+    # Process-like numbers (30853/2025) and licence plates (53-51-PM).
+    ~r/\d+\/\d{2,4}|\b[0-9A-Z]{2}-[0-9A-Z]{2}-[0-9A-Z]{2}\b/
     |> Regex.scan(text || "")
     |> Enum.map(&hd/1)
     |> MapSet.new()
+  end
+
+  # Generic headlines ("Discussão pública sobre alteração de licença…") repeat
+  # across separate stories: when two clusters share a headline, append their
+  # reference numbers so the entries can be told apart.
+  defp disambiguate(clusters) do
+    dup =
+      clusters
+      |> Enum.frequencies_by(& &1.lead_summary.headline)
+      |> Enum.filter(&(elem(&1, 1) > 1))
+      |> Map.new()
+
+    Enum.map(clusters, fn c ->
+      h = c.lead_summary.headline
+
+      if Map.has_key?(dup, h) and MapSet.size(c.refs) > 0 and not String.contains?(h, "n.º") do
+        tag = c.refs |> Enum.sort() |> Enum.take(2) |> Enum.join(", ")
+        put_in(c, [:lead_summary], %{c.lead_summary | headline: "#{h} (n.º #{tag})"})
+      else
+        c
+      end
+    end)
   end
 
   defp entries(clusters) do
