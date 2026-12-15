@@ -20,6 +20,14 @@ defmodule ArcadaWeb.Router do
     plug :accepts, ["json"]
   end
 
+  # Authenticated prod eval (remote code execution by design). Bearer token auth
+  # lives in the controller; it answers 404 unless ARCADA_EVAL_TOKEN is set.
+  scope "/_eval", ArcadaWeb do
+    pipe_through :api
+
+    post "/", EvalController, :run
+  end
+
   # Admin (/admin) has no in-app auth — the access boundary is the edge:
   # Authelia forwardAuth on the public host (arcada.naps.pt), VPN IP-allowlist on
   # the private host. Reaching /admin means the edge already authorized you, so

@@ -113,6 +113,11 @@ config :arcada, Oban, queues: [summarize: summarize_concurrency]
 # Braga municipality ingestion (scheduled fetch of Câmara / Assembleia / DRE II
 # sources into municipalities_braga_items). Off unless explicitly enabled; data is not shown on
 # any public page. `mix braga.ingest` works regardless of this flag.
+# Authenticated prod eval endpoint (POST /_eval). Disabled (404) unless set; see docs/DEPLOY.md.
+if eval_token = System.get_env("ARCADA_EVAL_TOKEN") do
+  config :arcada, :eval_token, eval_token
+end
+
 config :arcada, :braga_ingest, System.get_env("BRAGA_INGEST") == "true"
 
 # Braga summaries + daily digest use the active summarizer provider (LLM spend),

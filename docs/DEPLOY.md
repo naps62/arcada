@@ -339,3 +339,21 @@ docker run -d --network <net> -p 4011:4000 -e DATABASE_URL=... -e SECRET_KEY_BAS
   -e PHX_HOST=localhost -e PHX_SERVER=true oqm:deploy-test
 curl http://127.0.0.1:4011/    # -> 200, register UI
 ```
+
+## Prod eval endpoint — `POST /_eval`
+
+Lets agents run Elixir expressions in the prod node over HTTPS, without SSH to the VM. Remote code execution by design: keep the token secret and the edge (domain) restricted to admins.
+
+- Disabled (404) unless env var `ARCADA_EVAL_TOKEN` is set. Generate one with `openssl rand -hex 32`; set it in Dokploy → app → Environment and redeploy.
+- Auth: `Authorization: Bearer <token>` (constant-time compare). Missing or wrong token: 401.
+- Body: JSON `{"expression": "...", "timeout_ms": 10000}` (`timeout_ms` optional, default 10 s, max 60 s).
+- Reply: 200 `{"output": "<captured IO>", "result": "<inspect of result>"}`; 422 `{"output", "error"}` on exception or timeout. Output is capped at 20 kB.
+- Each request logs `eval request at=… remote_ip=… sha256=<hash of expression> duration_ms=… outcome=…`; never the token or expression.
+
+```
+curl -sS -X POST https://iex.arcada.a.naps.pt/_eval \
+  -H "Authorization: Bearer $ARCADA_EVAL_TOKEN" -H "Content-Type: application/json" \
+  -d '{"expression": "Arcada.Repo.aggregate(Arcada.Register.Act, :count)"}'
+```
+
+Read-only discipline from `AGENTS.md` applies: no writes without operator approval.
