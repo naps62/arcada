@@ -95,6 +95,7 @@ defmodule ArcadaWeb.AdminBragaLive do
               <h4 class="text-sm font-semibold text-ink">{sec["title"]}</h4>
               <ul class="mt-1 list-disc space-y-1 pl-5 text-sm text-ink">
                 <li :for={e <- sec["entries"]}>
+                  <strong :if={e["headline"]}>{e["headline"]}.</strong>
                   {e["text"]}
                   <.link
                     :for={id <- e["item_ids"]}

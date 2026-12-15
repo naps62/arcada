@@ -5,7 +5,7 @@ defmodule Arcada.Municipalities.Braga.Prompts do
   `version/0` whenever either changes so stored rows record what produced them.
   """
 
-  @version "2026-12-15.1"
+  @version "2026-12-15.2"
   def version, do: @version
 
   @categories ~w(urbanismo mobilidade ambiente habitacao saude educacao cultura desporto
@@ -74,80 +74,37 @@ defmodule Arcada.Municipalities.Braga.Prompts do
     """
   end
 
-  @digest_system """
-  És o editor do boletim diário "O que se passa em Braga": um único post, em português do \
-  dia-a-dia, que diz a um morador o que a Câmara Municipal de Braga publicou num dia. \
-  Recebes os resumos dos documentos desse dia (com id, relevância e categoria).
-
-  Regras:
-  - Escolhe o que merece estar no post. Deixa de fora o que é rotina sem interesse geral \
-  (relevância baixa e rotineira). Se nada merece um post, devolve worth_posting falso.
-  - Junta duplicados: o mesmo ato aparece muitas vezes (por exemplo um edital da Câmara e o \
-  aviso correspondente no Diário da República, ou editais quase iguais para lotes \
-  diferentes). Uma entrada só, com todos os ids em item_ids.
-  - Agrupa entradas parecidas (vários cortes de trânsito, vários loteamentos) numa só \
-  frase que enumere o essencial, em vez de uma linha por documento.
-  - Ordena as secções do mais importante para o menos importante; dentro de cada secção, \
-  o mais importante primeiro. 1 a 6 secções, cada uma com um título curto.
-  - Cada entrada: 1 a 2 frases, voz ativa, com o onde, o para quem e a data ou prazo. \
-  Usa só o que está nos resumos; não inventes.
-  - Título do post: uma frase que diga o essencial do dia. Introdução: 1 frase, opcional \
-  (vazia se não acrescentar nada).
-  - Todos os ids que escolheres têm de existir na lista recebida. Lista em \
-  omitted_item_ids os que deixaste de fora de propósito.
+  @headline_system """
+  És o editor do boletim diário "O que se passa em Braga", em português do dia-a-dia. \
+  Recebes os títulos dos assuntos que a Câmara Municipal de Braga publicou num dia. \
+  Escreve o título do boletim: uma frase curta que diga o essencial do dia (o assunto \
+  mais importante), sem data e sem nomes de pessoas. Escreve também uma introdução de \
+  uma frase, ou deixa-a vazia se não acrescentar nada. Usa só o que está nos títulos.
   """
 
-  def digest_system, do: @digest_system
+  def headline_system, do: @headline_system
 
-  def digest_schema do
+  # Flat on purpose: small local models break nested structures.
+  def headline_schema do
     %{
       "type" => "object",
       "additionalProperties" => false,
-      "required" => ["worth_posting", "title", "intro", "sections", "omitted_item_ids"],
+      "required" => ["title", "intro"],
       "properties" => %{
-        "worth_posting" => %{"type" => "boolean"},
         "title" => %{"type" => "string"},
-        "intro" => %{"type" => "string"},
-        "sections" => %{
-          "type" => "array",
-          "items" => %{
-            "type" => "object",
-            "additionalProperties" => false,
-            "required" => ["title", "entries"],
-            "properties" => %{
-              "title" => %{"type" => "string"},
-              "entries" => %{
-                "type" => "array",
-                "items" => %{
-                  "type" => "object",
-                  "additionalProperties" => false,
-                  "required" => ["text", "item_ids"],
-                  "properties" => %{
-                    "text" => %{"type" => "string"},
-                    "item_ids" => %{"type" => "array", "items" => %{"type" => "integer"}}
-                  }
-                }
-              }
-            }
-          }
-        },
-        "omitted_item_ids" => %{"type" => "array", "items" => %{"type" => "integer"}}
+        "intro" => %{"type" => "string"}
       }
     }
   end
 
-  @doc "User message for a digest: one line block per summarized item."
-  def digest_user(date, rows) do
-    body =
-      Enum.map_join(rows, "\n\n", fn {item, s} ->
-        """
-        id=#{item.id} | #{item.source}#{if item.number, do: " " <> item.number, else: ""} | \
-        relevância=#{s.relevance} | categoria=#{s.category}#{if s.routine, do: " | rotina", else: ""}
-        #{s.headline}
-        #{s.summary}#{if s.key_date, do: "\nData-chave: " <> s.key_date, else: ""}
-        """
-      end)
+  @doc "User message for the digest title: one headline per section entry."
+  def headline_user(date, sections) do
+    lines =
+      for sec <- sections do
+        heads = Enum.map_join(sec["entries"], "\n", &("- " <> to_string(&1["headline"])))
+        sec["title"] <> ":\n" <> heads
+      end
 
-    "Data de publicação: #{date}\nDocumentos (#{length(rows)}):\n\n" <> body
+    "Data: #{date}\n\n" <> Enum.join(lines, "\n\n")
   end
 end
