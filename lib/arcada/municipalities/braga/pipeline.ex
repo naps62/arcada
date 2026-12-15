@@ -107,7 +107,7 @@ defmodule Arcada.Municipalities.Braga.Pipeline do
   @doc """
   Build and store the digest for publication `date` from the summaries that
   exist. The layout (dedupe, grouping, ordering) is deterministic
-  (`DigestBuilder`); the model only writes the title and intro, and a failure
+  (`DigestBuilder`); the model only writes the title, and a failure
   there falls back to a plain title instead of failing the day.
 
   Returns `{:ok, %Digest{}}` (status `"ready"` or `"empty"`). Replaces any
@@ -119,14 +119,13 @@ defmodule Arcada.Municipalities.Braga.Pipeline do
     if layout.sections == [] do
       store_digest(date, %{status: "empty", omitted_item_ids: layout.omitted_item_ids})
     else
-      {title, intro, usage} = headline(date, layout.sections)
+      {title, usage} = headline(date, layout.sections)
 
       store_digest(
         date,
         meta(usage, %{
           status: "ready",
           title: title,
-          intro: intro,
           sections: layout.sections,
           item_ids: layout.item_ids,
           omitted_item_ids: layout.omitted_item_ids
@@ -135,7 +134,7 @@ defmodule Arcada.Municipalities.Braga.Pipeline do
     end
   end
 
-  # Title and intro from the model, retried once on a bad reply.
+  # Title from the model, retried once on a bad reply and clamped to one short line.
   defp headline(date, sections) do
     user = Prompts.headline_user(date, sections)
 
@@ -144,8 +143,8 @@ defmodule Arcada.Municipalities.Braga.Pipeline do
         case LLM.complete(Prompts.headline_system(), user, Prompts.headline_schema(),
                max_tokens: 300
              ) do
-          {:ok, %{"title" => t} = obj, usage} when is_binary(t) and t != "" ->
-            {String.trim(t), blank_to_nil(obj["intro"]), usage}
+          {:ok, %{"title" => t}, usage} when is_binary(t) and t != "" ->
+            {clamp_title(t), usage}
 
           other ->
             Logger.warning(
@@ -156,7 +155,22 @@ defmodule Arcada.Municipalities.Braga.Pipeline do
         end
       end)
 
-    result || {"Braga: #{Calendar.strftime(date, "%d/%m/%Y")}", nil, %{}}
+    result || {"Braga: #{Calendar.strftime(date, "%d/%m/%Y")}", %{}}
+  end
+
+  # A small model sometimes joins several topics with ";" or runs on: keep the
+  # first topic, at most @title_chars characters, cut at a word boundary.
+  @title_chars 90
+  defp clamp_title(title) do
+    first =
+      title |> String.split(";", parts: 2) |> hd() |> String.trim() |> String.trim_trailing(".")
+
+    if String.length(first) <= @title_chars do
+      first
+    else
+      cut = String.slice(first, 0, @title_chars)
+      (cut |> String.split(" ") |> Enum.drop(-1) |> Enum.join(" ")) <> "…"
+    end
   end
 
   # Summaries for the date; when there are very many, drop the low-relevance

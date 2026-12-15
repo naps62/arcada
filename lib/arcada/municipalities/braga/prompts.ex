@@ -5,7 +5,7 @@ defmodule Arcada.Municipalities.Braga.Prompts do
   `version/0` whenever either changes so stored rows record what produced them.
   """
 
-  @version "2026-12-15.3"
+  @version "2026-12-15.4"
   def version, do: @version
 
   @categories ~w(urbanismo mobilidade ambiente habitacao saude educacao cultura desporto
@@ -22,7 +22,9 @@ defmodule Arcada.Municipalities.Braga.Prompts do
   existirem. Não inventes nada que não esteja no texto. Não nomeies o Presidente da Câmara \
   nem cites artigos de lei.
 
-  Título: 6 a 10 palavras que digam sozinhas o que acontece.
+  Título: 6 a 12 palavras que digam sozinhas o que acontece e onde (rua, freguesia ou \
+  lugar) ou de que processo se trata, para que dois avisos parecidos tenham títulos \
+  diferentes. Não uses títulos genéricos como "Discussão pública sobre alteração de licença".
 
   Relevância para um morador de Braga:
   - alta: muda regras, taxas, serviços ou o dia-a-dia de muita gente (regulamentos novos \
@@ -83,8 +85,7 @@ defmodule Arcada.Municipalities.Braga.Prompts do
   És o editor do boletim diário "O que se passa em Braga", em português do dia-a-dia. \
   Recebes os títulos dos assuntos que a Câmara Municipal de Braga publicou num dia. \
   Escreve o título do boletim: no máximo 12 palavras, que digam o assunto mais \
-  importante do dia, sem data e sem nomes de pessoas. Escreve também uma introdução de \
-  uma frase, ou deixa-a vazia se não acrescentar nada. Usa só o que está nos títulos.
+  importante do dia, sem data e sem nomes de pessoas. Usa só o que está nos títulos.
   """
 
   def headline_system, do: @headline_system
@@ -94,10 +95,9 @@ defmodule Arcada.Municipalities.Braga.Prompts do
     %{
       "type" => "object",
       "additionalProperties" => false,
-      "required" => ["title", "intro"],
+      "required" => ["title"],
       "properties" => %{
-        "title" => %{"type" => "string"},
-        "intro" => %{"type" => "string"}
+        "title" => %{"type" => "string"}
       }
     }
   end

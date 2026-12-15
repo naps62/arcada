@@ -13,10 +13,10 @@ defmodule Arcada.Municipalities.Braga.PipelineTest do
       send(self(), {:llm, user})
 
       cond do
-        schema["required"] == ["title", "intro"] ->
+        schema["required"] == ["title"] ->
           if Process.get(:headline_fails),
             do: {:error, :unparseable_reply},
-            else: {:ok, %{"title" => "Dia em Braga", "intro" => ""}, %{model: "stub"}}
+            else: {:ok, %{"title" => "Dia em Braga; segundo assunto"}, %{model: "stub"}}
 
         true ->
           title = Regex.run(~r/^Título: (.*)$/m, user) |> List.last()
@@ -112,7 +112,7 @@ defmodule Arcada.Municipalities.Braga.PipelineTest do
     titles = [
       "Corte de trânsito na Rua Nova",
       "Corte de trânsito na Rua Nova",
-      "Consulta pública do regulamento de resíduos urbanos",
+      "Discussão pública do plano de pormenor da Rua Nova",
       "Aviso de rotina administrativa"
     ]
 
@@ -123,6 +123,7 @@ defmodule Arcada.Municipalities.Braga.PipelineTest do
     assert {:ok, %Digest{status: "ready"} = dg} = Pipeline.build_digest(~D[2026-12-11])
 
     assert dg.title == "Dia em Braga"
+    assert dg.intro == nil
     assert dg.omitted_item_ids == [d]
     assert Enum.sort(dg.item_ids) == Enum.sort([a, b, c])
 
@@ -169,6 +170,42 @@ defmodule Arcada.Municipalities.Braga.PipelineTest do
 
     {:ok, dg} = Pipeline.build_digest(~D[2026-12-11])
     assert [%{"title" => "Urbanismo e obras"}] = dg.sections
+  end
+
+  test "vehicle-abandonment notices are dropped as routine even when triaged alta" do
+    i = item(1, %{title: "Notificação - Abandono Veículo 53-51-PM"})
+    {:ok, _} = Pipeline.summarize_item(i)
+    keep = item(2, %{title: "Discussão pública do plano de pormenor da Rua Nova"})
+    {:ok, _} = Pipeline.summarize_item(keep)
+
+    {:ok, dg} = Pipeline.build_digest(~D[2026-12-11])
+    assert dg.omitted_item_ids == [i.id]
+    assert dg.item_ids == [keep.id]
+  end
+
+  test "repeated generic headlines get their process number appended" do
+    a = item(1, %{title: "Discussão pública de loteamento — Processo n.º 111/2025"})
+    b = item(2, %{title: "Discussão pública de loteamento — Processo n.º 222/2025"})
+    for i <- [a, b], do: {:ok, _} = Pipeline.summarize_item(i)
+    # The stub headlines from the title; force identical generic headlines.
+    for i <- [a, b],
+        do:
+          Pipeline.get_summary(i.id)
+          |> Ecto.Changeset.change(headline: "Discussão pública")
+          |> Repo.update!()
+
+    {:ok, dg} = Pipeline.build_digest(~D[2026-12-11])
+
+    heads =
+      dg.sections |> Enum.flat_map(& &1["entries"]) |> Enum.map(& &1["headline"]) |> Enum.sort()
+
+    assert heads == ["Discussão pública (n.º 111/2025)", "Discussão pública (n.º 222/2025)"]
+  end
+
+  test "a long joined title is clamped to its first topic" do
+    {:ok, _} = Pipeline.summarize_item(item(1, %{title: "Corte de trânsito na Rua Nova"}))
+    {:ok, dg} = Pipeline.build_digest(~D[2026-12-11])
+    refute dg.title =~ ";"
   end
 
   test "a failing headline call falls back to a plain title instead of failing the day" do
