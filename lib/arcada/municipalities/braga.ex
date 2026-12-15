@@ -168,13 +168,43 @@ defmodule Arcada.Municipalities.Braga do
 
   # --- reading -------------------------------------------------------------
 
-  @doc "Items, newest first. Options: `:source`, `:kind`, `:limit` (default 50)."
+  @doc """
+  Items, newest first. Options: `:source`, `:kind`, `:q` (case-insensitive match
+  on title/number/summary), `:limit` (default 50).
+  """
   def list_items(opts \\ []) do
     Item
     |> maybe_where(:source, opts[:source])
     |> maybe_where(:kind, opts[:kind])
+    |> maybe_search(opts[:q])
     |> order_by([i], desc_nulls_last: i.published_at, desc: i.id)
     |> limit(^Keyword.get(opts, :limit, 50))
+    |> Repo.all()
+  end
+
+  defp maybe_search(query, q) when q in [nil, ""], do: query
+
+  defp maybe_search(query, q) do
+    pattern = "%" <> String.replace(q, ~r/[\\%_]/, "\\\\\\0") <> "%"
+
+    where(
+      query,
+      [i],
+      ilike(i.title, ^pattern) or ilike(i.number, ^pattern) or ilike(i.summary, ^pattern)
+    )
+  end
+
+  @doc "One item by id, or nil."
+  def get_item(id), do: Repo.get(Item, id)
+
+  @doc "Distinct kinds, optionally within one source."
+  def kinds(source \\ nil) do
+    Item
+    |> maybe_where(:source, source)
+    |> where([i], not is_nil(i.kind))
+    |> distinct(true)
+    |> select([i], i.kind)
+    |> order_by([i], i.kind)
     |> Repo.all()
   end
 

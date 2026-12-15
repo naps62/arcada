@@ -72,6 +72,7 @@ defmodule ArcadaWeb.Router do
     live "/providers/:id/edit", ProviderFormLive, :edit
     live "/acts", AdminActsLive, :index
     live "/acts/:id", AdminActLive, :show
+    live "/braga", AdminBragaLive, :index
   end
 
   # Oban Web: background-job dashboard (queues, states, retries, history) for the

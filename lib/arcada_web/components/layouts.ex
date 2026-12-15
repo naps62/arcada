@@ -31,6 +31,12 @@ defmodule ArcadaWeb.Layouts do
       icon: "hero-newspaper"
     },
     %{
+      section: :braga,
+      label: "Braga",
+      path: "/admin/braga",
+      icon: "hero-building-library"
+    },
+    %{
       section: :jobs,
       label: "Jobs",
       path: "/admin/jobs",
@@ -127,6 +133,7 @@ defmodule ArcadaWeb.Layouts do
   defp admin_section("/admin/db" <> _), do: :db
   defp admin_section("/admin/jobs" <> _), do: :jobs
   defp admin_section("/admin/acts" <> _), do: :acts
+  defp admin_section("/admin/braga" <> _), do: :braga
   defp admin_section(_), do: :settings
 
   # Kaffy (external) pages render their own full chrome, so open them in a new
