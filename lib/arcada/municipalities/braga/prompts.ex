@@ -5,7 +5,7 @@ defmodule Arcada.Municipalities.Braga.Prompts do
   `version/0` whenever either changes so stored rows record what produced them.
   """
 
-  @version "2026-12-15.2"
+  @version "2026-12-15.3"
   def version, do: @version
 
   @categories ~w(urbanismo mobilidade ambiente habitacao saude educacao cultura desporto
@@ -35,6 +35,11 @@ defmodule Arcada.Municipalities.Braga.Prompts do
 
   Em key_date escreve a data ou o prazo mais importante (por exemplo "até 25 de dezembro"), \
   ou deixa vazio se não houver.
+
+  Categoria: urbanismo para loteamentos, licenças de obras e edificação, discussão \
+  pública de planos e projetos; obras para empreitadas e obras públicas; mobilidade para \
+  trânsito, estacionamento e transportes; regulamentos para regulamentos e taxas \
+  municipais; pessoal para concursos e designações; "outro" só se nada encaixar.
 
   Marca "routine" como verdadeiro quando o documento é um ato administrativo repetitivo \
   do mesmo tipo que sai todos os dias.
@@ -77,8 +82,8 @@ defmodule Arcada.Municipalities.Braga.Prompts do
   @headline_system """
   És o editor do boletim diário "O que se passa em Braga", em português do dia-a-dia. \
   Recebes os títulos dos assuntos que a Câmara Municipal de Braga publicou num dia. \
-  Escreve o título do boletim: uma frase curta que diga o essencial do dia (o assunto \
-  mais importante), sem data e sem nomes de pessoas. Escreve também uma introdução de \
+  Escreve o título do boletim: no máximo 12 palavras, que digam o assunto mais \
+  importante do dia, sem data e sem nomes de pessoas. Escreve também uma introdução de \
   uma frase, ou deixa-a vazia se não acrescentar nada. Usa só o que está nos títulos.
   """
 
