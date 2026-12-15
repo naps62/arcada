@@ -59,16 +59,15 @@ Rules, whatever the mechanism:
 - Prefer one-shot rpc calls that print only what you need, with `IO.inspect`, over an interactive shell.
 - Bound every query (`LIMIT`, counts) and never dump whole tables.
 
-Prod iex (release rpc / remote shell):
+Prod iex (authenticated eval endpoint, `POST /_eval`, see `docs/DEPLOY.md`):
 
-- TODO(HOM-22): host and SSH command to reach the Dokploy VM.
-- TODO(HOM-22): command to run inside the `oqm-app-byl8ru` container. The release node is `arcada@127.0.0.1` (distribution is loopback-only, see `rel/env.sh.eex`), so rpc/remote must run inside the container.
-- Shape once wired: `bin/arcada rpc 'Arcada.Repo.aggregate(Arcada.Register.Act, :count) |> IO.inspect()'`. Interactive: `bin/arcada remote` (read-only discipline still applies).
+- Run an expression (token file `~/.config/arcada/eval_token`, mode 600; never print it):
+  `curl -s -X POST https://iex.arcada.a.naps.pt/_eval -H "authorization: Bearer $(cat ~/.config/arcada/eval_token)" -H 'content-type: application/json' -d '{"expression":"Arcada.Repo.aggregate(Arcada.Register.Act, :count)","timeout_ms":10000}'`
+- Reply is `{"output": "<captured IO>", "result": "<inspect>"}`; errors and timeouts return 422 with `error`. Output is capped at 20 kB, timeout max 60 s.
+- Only `/_eval` is routed on that host (admin ACL); everything else is 404. Read-only discipline applies: the endpoint runs arbitrary code.
+- Every request is logged with a hash of the expression, so keep expressions small and deliberate.
 
 Prod psql:
 
-- TODO(HOM-22): hostname (planned per-service subdomain, e.g. `psql.arcada.a.naps.pt`) and psql command line.
-- TODO(HOM-22): read-only DB role name and where its credentials come from (never inline them in commands or notes).
+- Host `psql.arcada.a.naps.pt`, port 443, read-only role `arcada_ro`. Credentials come from homelab (HOM-22, r20); never inline them in commands or notes.
 - Writes need operator approval and a write-capable role, which agents do not have by default.
-
-Fill these in when HOM-22 delivers final commands.
