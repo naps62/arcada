@@ -182,7 +182,13 @@ defmodule Arcada.Municipalities.Braga.Sources.Web do
   defp run_pdftotext(pdftotext, path) do
     case System.cmd(pdftotext, ["-layout", path, "-"], stderr_to_stdout: true) do
       {text, 0} ->
-        {:ok, text |> String.replace(<<0>>, "") |> String.replace(~r/[^\P{C}\n\f\t]/u, "")}
+        clean =
+          text
+          |> String.replace_invalid("")
+          |> String.replace(<<0>>, "")
+          |> String.replace(~r/[^\P{C}\n\f\t]/u, "")
+
+        {:ok, clean}
 
       {out, code} ->
         {:error, {:pdftotext, code, String.slice(out, 0, 200)}}
