@@ -69,5 +69,9 @@ Prod iex (authenticated eval endpoint, `POST /_eval`, see `docs/DEPLOY.md`):
 
 Prod psql:
 
-- Host `psql.arcada.a.naps.pt`, port 443, read-only role `arcada_ro`. Credentials come from homelab (HOM-22, r20); never inline them in commands or notes.
+- Host `psql.arcada.a.naps.pt`, port 443 (Traefik TCP route, SNI, admin ACL: LAN/VPN only), database `arcada_prod`, role `arcada_ro`. The role is SELECT-only on `public`, with a 30 s statement timeout and 5 connections max.
+- Needs a PG17 client for direct TLS (`sslmode=require sslnegotiation=direct`). yolo has none by default; use `nix shell nixpkgs#postgresql_17`.
+- The password is in `~/.config/arcada/ro_password` on yolo. Never print or commit it. Verified command:
+  `PGPASSWORD="$(cat ~/.config/arcada/ro_password)" nix shell nixpkgs#postgresql_17 -c psql 'host=psql.arcada.a.naps.pt port=443 dbname=arcada_prod user=arcada_ro sslmode=require sslnegotiation=direct' -c '\dt'`
 - Writes need operator approval and a write-capable role, which agents do not have by default.
+- Do not SSH or `docker exec` into the Dokploy VM; it exposes the whole VM. Convention for other projects: `<service>.<project>.a.naps.pt`.
