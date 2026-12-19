@@ -16,6 +16,7 @@ defmodule Arcada.Municipalities.Braga.Sources.Web do
 
   alias Arcada.Municipalities.Braga.PdfText
 
+  @flap_retries 6
   @ua "Mozilla/5.0 (compatible; ArcadaProbe/0.1; +https://arcada.naps.pt)"
   @www "https://www.cm-braga.pt"
   @am "https://am-braga.pt"
@@ -322,12 +323,31 @@ defmodule Arcada.Municipalities.Braga.Sources.Web do
       decode_body: !!opts[:json]
     ]
 
+    get_with_flap_retry(url, req_opts, @flap_retries)
+  end
+
+  # www.cm-braga.pt is load-balanced between the legacy Apache site and another
+  # nginx backend that answers 404 for the legacy paths (seen on ~60% of feed
+  # requests during the site migration). A fresh request usually lands on Apache,
+  # so retry a 404 a few times before giving up.
+  defp get_with_flap_retry(url, req_opts, left) do
     case Req.get(url, req_opts) do
-      {:ok, %{status: 200, body: body}} -> {:ok, body}
-      {:ok, %{status: s}} -> {:error, {:http, s, url}}
-      {:error, e} -> {:error, e}
+      {:ok, %{status: 200, body: body}} ->
+        {:ok, body}
+
+      {:ok, %{status: 404}} when left > 0 ->
+        Process.sleep(flap_delay())
+        get_with_flap_retry(url, req_opts, left - 1)
+
+      {:ok, %{status: s}} ->
+        {:error, {:http, s, url}}
+
+      {:error, e} ->
+        {:error, e}
     end
   end
+
+  defp flap_delay, do: Application.get_env(:arcada, :braga_flap_delay_ms, 700)
 
   defp tag(xml, name) do
     case Regex.run(~r|<#{name}[^>]*>(?:<!\[CDATA\[)?(.*?)(?:\]\]>)?</#{name}>|s, xml) do
