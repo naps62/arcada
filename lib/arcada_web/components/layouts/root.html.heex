@@ -44,7 +44,10 @@
          per LiveView; both fall back to sensible site-wide defaults. Pages are
          indexable by default; `page_noindex` opts one out — see ArcadaWeb.SEO. --%>
     <meta name="description" content={assigns[:page_description] || SEO.default_description()} />
-    <meta name="robots" content={SEO.robots_meta(assigns[:page_noindex] || false)} />
+    <meta
+      name="robots"
+      content={assigns[:page_robots] || SEO.robots_meta(assigns[:page_noindex] || false)}
+    />
     <link rel="canonical" href={assigns[:canonical_url] || SEO.url(~p"/")} />
     <%!-- RSS autodiscovery. `feed_url` tracks the active topic on the register
          (a domain-filtered feed); every other page falls back to the global feed. --%>

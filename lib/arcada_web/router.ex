@@ -16,6 +16,10 @@ defmodule ArcadaWeb.Router do
     plug ArcadaWeb.Plugs.VisitorId
   end
 
+  pipeline :private_host do
+    plug ArcadaWeb.Plugs.PrivateHost
+  end
+
   pipeline :api do
     plug :accepts, ["json"]
   end
@@ -68,6 +72,19 @@ defmodule ArcadaWeb.Router do
       # must be able to stop it without first remembering a password. The signed
       # token in the URL is the authorization (see Arcada.Subscriptions).
       live "/subscricoes/cancelar/:token", UnsubscribeLive, :edit
+    end
+  end
+
+  # Municipality pages: not public yet. They render only on the private host(s)
+  # in PRIVATE_HOSTS and 404 elsewhere, even behind Authelia. No nav link, no
+  # sitemap or RSS entry. To launch, drop :private_host (and add the nav link).
+  scope "/", ArcadaWeb do
+    pipe_through [:browser, :private_host]
+
+    live_session :municipalities,
+      on_mount: [{ArcadaWeb.UserAuth, :mount_current_user}] do
+      live "/municipios", MunicipalitiesLive, :index
+      live "/municipios/:slug", MunicipalityLive, :show
     end
   end
 

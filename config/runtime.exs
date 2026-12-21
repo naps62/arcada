@@ -20,6 +20,13 @@ if System.get_env("PHX_SERVER") do
   config :arcada, ArcadaWeb.Endpoint, server: true
 end
 
+# Hosts that may serve not-yet-public pages (ArcadaWeb.Plugs.PrivateHost), e.g.
+# PRIVATE_HOSTS=arcada.a.naps.pt. Unset → those pages 404 everywhere.
+if private_hosts = System.get_env("PRIVATE_HOSTS") do
+  config :arcada,
+    private_hosts: private_hosts |> String.split(",", trim: true) |> Enum.map(&String.trim/1)
+end
+
 # Real client IP behind Cloudflare → Traefik (issue #43). Makes conn.remote_ip
 # the actual visitor instead of the Traefik container peer. Enabled by setting
 # REMOTE_IP=true (or any of the tuning vars below); unset → the plug is a no-op,

@@ -25,8 +25,9 @@ import {ThemeToggle} from "./theme"
 import {Collapsible} from "./collapsible"
 import {FlashOnResult} from "./flash"
 import {SearchPlaceholder} from "./search_placeholder"
+import {MapTip} from "./map_tip"
 
-let Hooks = {ThemeToggle, Collapsible, FlashOnResult, SearchPlaceholder}
+let Hooks = {ThemeToggle, Collapsible, FlashOnResult, SearchPlaceholder, MapTip}
 
 let csrfToken = document.querySelector("meta[name='csrf-token']").getAttribute("content")
 let liveSocket = new LiveSocket("/live", Socket, {
