@@ -24,6 +24,7 @@ cron `{"0 9 * * 1-5", Arcada.Scraper.IngestWorker}` with queues
 | `SECRET_KEY_BASE` | `mix phx.gen.secret` (64+ bytes) |
 | `PHX_HOST` | canonical public hostname for generated URLs (e.g. `arcada.naps.pt`) |
 | `ADMIN_HOST` | private VPN host still served (e.g. `arcada.example.internal`); now only seeds `CHECK_ORIGIN_HOSTS` for LiveView. Optional — gates nothing (`/admin` is Authelia-edge-gated, `/metrics` is on its own un-routed port; #46). Drop it once `n62.casa` is retired. |
+| `PRIVATE_HOSTS` | comma-separated hosts allowed to serve not-yet-public pages (`/municipios`, `/municipios/:slug`), e.g. `arcada.a.naps.pt`. The page 404s on any other `Host` (checked on `conn.host`, never `X-Forwarded-Host`). Unset means those pages 404 everywhere. Remove the `:private_host` pipeline from the route to launch. |
 | `PHX_SERVER` | `true` |
 | `PORT` | `4000` |
 | `ANTHROPIC_API_KEY` | optional, **secret**; fallback key for `anthropic` providers whose API key field is left blank in /admin |

@@ -10,6 +10,10 @@ colors:
   muted: "oklch(0.45 0.014 65)"
   border: "oklch(0.84 0.012 80)"
   rule-strong: "oklch(0.23 0.012 60)"
+  # Map land (municipality pages): land, its hover, and the boundary line (= bg).
+  land: "oklch(0.915 0.012 82)"
+  land-hover: "oklch(0.87 0.014 80)"
+  land-line: "oklch(0.965 0.008 85)"
   primary: "oklch(0.46 0.12 255)"
   primary-hover: "oklch(0.4 0.12 255)"
   # Provenance ladder — the only saturated color on the page.
@@ -23,6 +27,9 @@ colors:
   state-error-bg: "oklch(0.93 0.05 27)"
   state-error-ink: "oklch(0.47 0.16 27)"
   # Dark theme (evening edition)
+  land-dark: "oklch(0.27 0.009 72)"
+  land-hover-dark: "oklch(0.34 0.011 74)"
+  land-line-dark: "oklch(0.18 0.006 70)"
   bg-dark: "oklch(0.18 0.006 70)"
   surface-dark: "oklch(0.22 0.008 70)"
   ink-dark: "oklch(0.92 0.01 85)"
@@ -250,6 +257,12 @@ Recedes so summarised stories carry the page.
 Small uppercase Inter, `3px` corners, pale state-fill + dark state-ink + icon + word. Three
 variants: 🤖 *não revisto* (amber), 👥 *comunidade* (blue), ✓ *verificado* (green). The one place
 color carries meaning — always with an icon and a word.
+
+### Municipality map (`/municipios`)
+Server-rendered inline SVG, no map library. Land is `land`, boundaries `land-line` (0.6px,
+non-scaling); a followed municipality is filled `primary` with a halo ring and a leader line
+to an Inter 600 label in the Atlantic. Açores and Madeira sit in 1px framed insets. Only
+followed paths are links and focusable; the rest select on click and show a note.
 
 ### Buttons / links
 Links are Ink Blue, underline on hover/focus. The act-detail actions (`Fonte oficial`, PDF, full

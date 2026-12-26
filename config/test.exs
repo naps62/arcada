@@ -51,3 +51,7 @@ config :phoenix, :plug_init_mode, :runtime
 # Enable helpful, but potentially expensive runtime checks
 config :phoenix_live_view,
   enable_expensive_runtime_checks: true
+
+# Phoenix.ConnTest requests use the host www.example.com; treat it as the
+# private host so not-yet-public pages render in tests.
+config :arcada, :private_hosts, ["www.example.com"]
